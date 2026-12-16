@@ -93,13 +93,19 @@
             <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">
               Météo Cheval — Chloé &amp; Jordan
             </h1>
-            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200" title="Synchro Google Sheet : non branchée côté application (sauvegarde locale active). Cible tableur : Météo Cheval — Chloé &amp; Jordan (onglets Profil Cheval &amp; Règles Chloé).">
-              <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-              Synchro Google Sheet : non branchée côté application (sauvegarde locale active)
-            </span>
+            <button
+              id="syncStatusBadge"
+              type="button"
+              onclick="openSheetModal()"
+              class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200 transition hover:bg-amber-500/20"
+              title="Configurer la connexion directe Google Sheet (Apps Script Web App / GViz / Secours local)"
+            >
+              <span id="syncStatusDot" class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+              <span id="syncStatusText">Secours local (Sheet non lié)</span>
+            </button>
           </div>
           <p class="text-xs text-slate-400">
-            Lieu principal : <strong class="text-slate-200">Allauch (13190)</strong> · Alt. <strong class="text-slate-200">227 m</strong> · ID Météociel <strong class="text-slate-200">3479</strong> · <span class="text-amber-300/90">Cible tableur : Météo Cheval — Chloé &amp; Jordan (onglets Profil Cheval &amp; Règles Chloé)</span>
+            Lieu principal : <strong class="text-slate-200">Allauch (13190)</strong> · Alt. <strong class="text-slate-200">227 m</strong> · ID Météociel <strong class="text-slate-200">3479</strong> · <span class="text-sky-300/90">Sheet cible : <code>1tLjdt2h...EtP-A</code></span>
           </p>
         </div>
       </div>
@@ -124,6 +130,16 @@
         >
           <span>⚖️</span>
           <span>Comparaison</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openSheetModal()"
+          title="Connexion Google Sheet (Apps Script Web App, lecture GViz & secours local)"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20"
+        >
+          <span>📊</span>
+          <span class="hidden sm:inline">Google Sheet</span>
         </button>
 
         <button
@@ -157,191 +173,19 @@
 
       <!-- Section dédiée à la jument / au cheval (bouton repliable + statut Google Sheet) -->
       <section class="rounded-2xl border border-borderdark bg-cardbg p-4 shadow-lg sm:p-5">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
-          <div>
-            <strong>Synchro Google Sheet :</strong> non branchée côté application (sauvegarde locale active). <strong>Cible tableur :</strong> Météo Cheval — Chloé &amp; Jordan (onglets <code>Profil Cheval</code> &amp; <code>Règles Chloé</code>).
+        <div id="mainSheetBanner" class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
+          <div id="mainSheetBannerText">
+            <strong>Connexion Google Sheet :</strong> un navigateur ne peut pas écrire directement dans un classeur Google privé sans pont Apps Script (<code>doGet</code>/<code>doPost</code>) ; la lecture GViz et le cache local prennent le relais automatiquement.
           </div>
-          <span id="horseLocalEditBadge" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-semibold text-amber-100">
-            Sauvegarde locale active
-          </span>
-        </div>
-
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <!-- Bouton unique portant le nom de la jument pour ouvrir/fermer le formulaire -->
-          <div class="flex flex-wrap items-center gap-3">
-            <button
-              id="horseToggleBtn"
-              type="button"
-              onclick="toggleHorseForm()"
-              aria-expanded="false"
-              aria-controls="horseProfilePanel"
-              class="group inline-flex items-center gap-3 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-sky-500/10 px-4 py-3 text-left transition hover:border-amber-300/70 hover:from-amber-500/25 hover:to-sky-500/15 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
-            >
-              <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/20 text-xl transition group-hover:scale-105">
-                🐎
-              </span>
-              <div>
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-300/90">
-                  Fiche jument · Cliquer pour modifier
-                </div>
-                <div class="flex items-center gap-2">
-                  <span id="horseButtonName" class="text-base font-extrabold text-white sm:text-lg">test3 4</span>
-                  <span id="horseButtonMeta" class="rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-300 border border-slate-700/80">
-                    Pré / Paddock · Non tondu
-                  </span>
-                </div>
-              </div>
-              <span id="horseChevron" class="ml-1 rounded-lg bg-slate-900/70 px-2.5 py-1 text-xs font-semibold text-amber-200 border border-amber-400/20">
-                Paramètres ▾
-              </span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="syncFromGoogleSheet(true)" class="rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 font-semibold text-sky-200 hover:bg-sky-500/25">
+              ↻ Lire Sheet
             </button>
-
-            <!-- Résumé rapide des équipements et règles du cheval actif -->
-            <div id="horseGearSummary" class="flex flex-wrap items-center gap-2 text-xs">
-              <!-- Rempli dynamiquement par JS -->
-            </div>
-          </div>
-
-          <!-- Rappel des règles actives propres à ce cheval -->
-          <div id="horseRulesSnapshot" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:w-[46%]">
-            <!-- Rempli dynamiquement par JS -->
-          </div>
-        </div>
-
-        <!-- Formulaire Profil Cheval & Règles propres au cheval (masqué par défaut) -->
-        <div id="horseProfilePanel" class="mt-5 hidden border-t border-borderdark pt-5">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-bold uppercase tracking-wider text-amber-300">
-                Configuration &amp; Règles propres au cheval (Chloé)
-              </h2>
-              <p class="text-xs text-slate-400">
-                Modifie l'état local de ce cheval et ses seuils de couverture / roundballer (synchronisation automatique Google Sheet non encore branchée).
-              </p>
-            </div>
-            <button
-              type="button"
-              onclick="toggleHorseForm(false)"
-              class="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white"
-            >
-              Replier le formulaire ▴
+            <button type="button" onclick="openSheetModal()" class="rounded-lg bg-amber-400 px-2.5 py-1 font-bold text-slate-950 hover:bg-amber-300">
+              Configurer lien
             </button>
           </div>
-
-          <form id="horseForm" onsubmit="saveHorseProfile(event)" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <label for="hpNom" class="mb-1.5 block text-xs font-semibold text-slate-300">Nom du cheval</label>
-              <input
-                id="hpNom"
-                type="text"
-                required
-                class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label for="hpLieu" class="mb-1.5 block text-xs font-semibold text-slate-300">Lieu principal</label>
-              <input
-                id="hpLieu"
-                type="text"
-                required
-                class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label for="hpModeVie" class="mb-1.5 block text-xs font-semibold text-slate-300">Mode de vie</label>
-              <select
-                id="hpModeVie"
-                class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none"
-              >
-                <option value="Pré / Paddock">Pré / Paddock</option>
-                <option value="Pré avec abri">Pré avec abri</option>
-                <option value="Box / Paddock">Box / Paddock</option>
-                <option value="Box">Box</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="hpTonte" class="mb-1.5 block text-xs font-semibold text-slate-300">Tonte</label>
-              <select
-                id="hpTonte"
-                class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none"
-              >
-                <option value="Non tondu">Non tondu</option>
-                <option value="Tonte de chasse">Tonte de chasse</option>
-                <option value="Tonte complète">Tonte complète</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="hpCouv100" class="mb-1.5 block text-xs font-semibold text-slate-300">
-                Couverture 100g disponible
-              </label>
-              <select
-                id="hpCouv100"
-                class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none"
-              >
-                <option value="Oui">Oui</option>
-                <option value="Non">Non</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="hpImper" class="mb-1.5 block text-xs font-semibold text-slate-300">
-                Imperméable disponible
-              </label>
-              <select
-                id="hpImper"
-                class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none"
-              >
-                <option value="Oui">Oui</option>
-                <option value="Non">Non</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="hpRoundballer" class="mb-1.5 block text-xs font-semibold text-slate-300">
-                Protection Roundballer
-              </label>
-              <select
-                id="hpRoundballer"
-                class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none"
-              >
-                <option value="Bâche / Filet">Bâche / Filet</option>
-                <option value="Bâche intégrale">Bâche intégrale</option>
-                <option value="Abri / Hangar">Abri / Hangar</option>
-                <option value="Aucune">Aucune</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="hpNotes" class="mb-1.5 block text-xs font-semibold text-slate-300">Notes</label>
-              <input
-                id="hpNotes"
-                type="text"
-                class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none"
-              />
-            </div>
-
-            <!-- Règles numériques propres à ce cheval -->
-            <div>
-              <label for="hpSeuilCouv100" class="mb-1.5 block text-xs font-semibold text-sky-300">Règle Couv. 100 (&le; °C)</label>
-              <input id="hpSeuilCouv100" type="number" step="0.5" class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-            <div>
-              <label for="hpSeuilImper" class="mb-1.5 block text-xs font-semibold text-sky-300">Règle Imperméable (&le; °C)</label>
-              <input id="hpSeuilImper" type="number" step="0.5" class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-            <div>
-              <label for="hpRbJour" class="mb-1.5 block text-xs font-semibold text-amber-300">Règle Roundballer (&gt; mm/j)</label>
-              <input id="hpRbJour" type="number" step="0.5" class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-            <div>
-              <label for="hpRbHeure" class="mb-1.5 block text-xs font-semibold text-amber-300">Règle Roundballer (&gt; mm/h)</label>
-              <input id="hpRbHeure" type="number" step="0.1" class="w-full rounded-xl border border-borderdark bg-slatebg px-3.5 py-2 text-sm text-white focus:border-sky-400 focus:outline-none" />
-            </div>
-
+        </div>
             <div class="flex items-center justify-end gap-3 pt-2 sm:col-span-2 lg:col-span-4">
               <button
                 type="button"
@@ -354,155 +198,10 @@
                 type="submit"
                 class="rounded-xl bg-emerald-500 px-5 py-2 text-xs font-bold text-slate-950 shadow-sm shadow-emerald-500/20 hover:bg-emerald-400"
               >
-                Enregistrer en local et fermer
+                Enregistrer vers Google Sheet &amp; fermer
               </button>
             </div>
           </form>
-        </div>
-      </section>
-
-      <!-- Grille supérieure : Carte Interactive Allauch + Liens & Modèles -->
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-
-        <!-- CARTE INTERACTIVE (5 colonnes sur grand écran) -->
-        <section class="rounded-2xl border border-borderdark bg-cardbg p-4 shadow-lg sm:p-5 lg:col-span-5">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="flex items-center gap-2 text-base font-bold text-white">
-                <span>🗺️</span>
-                <span>Carte Interactive — Allauch</span>
-              </h2>
-              <p id="mapCoordsText" class="text-xs text-slate-400">
-                Lat 43.3557 · Lon 5.51962 · Alt. 227 m (13190)
-              </p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button
-                type="button"
-                onclick="centerMapOnActiveSite()"
-                class="rounded-lg border border-borderdark bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
-              >
-                🎯 Centrer
-              </button>
-              <button
-                type="button"
-                onclick="cycleMapLayer()"
-                class="rounded-lg border border-borderdark bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-slate-700"
-              >
-                🛰️ Fond
-              </button>
-            </div>
-          </div>
-
-          <!-- Conteneur Leaflet -->
-          <div id="horseMap" class="border border-borderdark"></div>
-
-          <!-- Repli interactif si tuiles hors-ligne -->
-          <div id="mapOfflineFallback" class="mt-3 hidden rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-            Les tuiles cartographiques externes peuvent être limitées hors connexion. Coordonnées actives : <strong id="fallbackCoords">43.3557, 5.51962</strong>.
-          </div>
-
-          <!-- Sélecteur rapide de lieu / ajout de point -->
-          <div class="mt-3.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex flex-1 items-center gap-2">
-              <label for="mapLocationSelect" class="text-xs font-medium text-slate-400">Spot :</label>
-              <select
-                id="mapLocationSelect"
-                onchange="selectMapLocation(this.value)"
-                class="w-full rounded-xl border border-borderdark bg-slatebg px-3 py-1.5 text-xs font-medium text-white focus:border-sky-400 focus:outline-none"
-              >
-                <option value="allauch_paddock">Allauch — Paddock &amp; Roundballer (43.3557, 5.51962 · 227m)</option>
-                <option value="allauch_centre">Allauch Village (13190) (43.3358, 5.4836 · 240m)</option>
-                <option value="plan_de_cuques">Plan-de-Cuques proche (43.3450, 5.4620 · 210m)</option>
-              </select>
-            </div>
-            <button
-              type="button"
-              onclick="toggleCustomSpotForm()"
-              class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/20"
-            >
-              + Ajouter lieu
-            </button>
-          </div>
-
-          <!-- Mini-formulaire d'ajout de lieu sur la carte -->
-          <div id="customSpotForm" class="mt-3 hidden rounded-xl border border-borderdark bg-slatebg/90 p-3">
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <input id="spotName" type="text" placeholder="Nom du spot" class="col-span-2 rounded-lg border border-borderdark bg-cardbg px-2.5 py-1.5 text-xs text-white" />
-              <input id="spotLat" type="number" step="0.0001" placeholder="Lat (43.35)" class="rounded-lg border border-borderdark bg-cardbg px-2.5 py-1.5 text-xs text-white" />
-              <input id="spotLon" type="number" step="0.0001" placeholder="Lon (5.52)" class="rounded-lg border border-borderdark bg-cardbg px-2.5 py-1.5 text-xs text-white" />
-            </div>
-            <div class="mt-2 flex items-center justify-between gap-2">
-              <input id="spotAlt" type="number" placeholder="Altitude (m)" class="w-28 rounded-lg border border-borderdark bg-cardbg px-2.5 py-1.5 text-xs text-white" />
-              <button type="button" onclick="addCustomMapSpot()" class="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400">
-                Placer sur la carte
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- LIENS & MODÈLES MÉTÉO (7 colonnes sur grand écran) -->
-        <section class="rounded-2xl border border-borderdark bg-cardbg p-4 shadow-lg sm:p-5 lg:col-span-7">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="flex items-center gap-2 text-base font-bold text-white">
-                <span>🛰️</span>
-                <span>Liens &amp; Modèles Météo</span>
-              </h2>
-              <p class="text-xs text-slate-400">
-                Accès direct aux modèles et ajustement rapide des paramètres d'URL (PE-AROME, Météociel Allauch 3479, Vigiciel ECMWF).
-              </p>
-            </div>
-            <span class="rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300">
-              3 sources actives
-            </span>
-          </div>
-
-          <!-- Cartes des modèles issus du Google Sheet -->
-          <div id="modelsGrid" class="space-y-3">
-            <!-- Rempli dynamiquement par JS -->
-          </div>
-        </section>
-      </div>
-    </div>
-
-    <!-- =====================================================================
-         VUE 2 : ONGLET 'COMPARAISON'
-         - Bloc unique dédié aux chevaux & leurs règles propres
-         - Espace Prévisions Météo reconstruit (1. Cartes iframe, 2. Diagrammes iframe,
-           3. Prévisions API, 4. Mes prévisions manuelles par listes déroulantes)
-    ====================================================================== -->
-    <div id="viewCompare" class="hidden space-y-6">
-
-      <!-- Sélecteur de sous-vue au sein de Comparaison : Prévisions Météo vs Espace Chevaux & Règles -->
-      <section class="rounded-2xl border border-borderdark bg-cardbg p-4 shadow-lg sm:p-5">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 class="text-base font-bold text-white sm:text-lg">
-              ⚖️ Comparaison — Prévisions &amp; Règles Chevaux
-            </h2>
-            <p class="text-xs text-slate-400">
-              Basculez entre l'espace <strong>Prévisions Météo</strong> (cartes, diagrammes, API, saisie manuelle) et l'espace unique dédié aux <strong>Chevaux &amp; Règles</strong>.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              id="btnSubCompareWeather"
-              type="button"
-              onclick="switchCompareSubTab('weather')"
-              class="rounded-xl border px-3.5 py-2 text-xs font-bold transition bg-sky-500 text-slate-950 border-sky-400"
-            >
-              🌦️ Prévisions Météo
-            </button>
-            <button
-              id="btnSubCompareHorses"
-              type="button"
-              onclick="switchCompareSubTab('horses')"
-              class="rounded-xl border px-3.5 py-2 text-xs font-bold transition bg-slate-800 text-amber-300 border-amber-500/35 hover:bg-slate-700"
-            >
-              🐎 Chevaux &amp; Règles propres
-            </button>
-          </div>
         </div>
       </section>
 
@@ -781,8 +480,12 @@
         <section class="rounded-2xl border border-amber-500/35 bg-cardbg p-4 shadow-lg sm:p-6">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
             <div>
-              <strong>Synchro Google Sheet :</strong> non branchée côté application (sauvegarde locale active). <strong>Cible tableur :</strong> Météo Cheval — Chloé &amp; Jordan (onglets <code>Profil Cheval</code> &amp; <code>Règles Chloé</code>).
+              <strong>Cible :</strong> <em>Météo Cheval — Chloé &amp; Jordan</em> (onglets <code>Profil Cheval</code> &amp; <code>Règles Chloé</code>) · <strong>Secours :</strong> cache local actif.
             </div>
+            <button type="button" onclick="openSheetModal()" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-semibold text-amber-100 hover:bg-amber-500/30">
+              État liaison Sheet
+            </button>
+          </div>
             <span class="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-semibold text-amber-100">
               Règles par cheval
             </span>
@@ -937,87 +640,113 @@
   </main>
 
   <!-- =====================================================================
-       MODAL D'ÉDITION D'UNE PRÉVISION
+       MODAL CONNEXION GOOGLE SHEET (APPS SCRIPT WEB APP + GVIZ + SCRIPT)
   ====================================================================== -->
-  <div id="editForecastModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-2xl rounded-2xl border border-borderdark bg-cardbg p-5 shadow-2xl">
+  <div id="sheetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-borderdark bg-cardbg p-5 shadow-2xl">
       <div class="mb-4 flex items-center justify-between border-b border-borderdark pb-3">
-        <h3 class="text-base font-bold text-white">✏️ Modifier la prévision</h3>
-        <button type="button" onclick="closeEditModal()" class="rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-800 hover:text-white">✕</button>
+        <div>
+          <h3 class="text-base font-bold text-white">📊 Connexion directe Google Sheet</h3>
+          <p class="text-xs text-slate-400">
+            Pourquoi la sauvegarde locale s'active ? L'API Google Sheets n'accepte pas d'écriture directe depuis un site statique sans pont Web App (Apps Script) ; la lecture GViz et le cache local assurent la continuité.
+          </p>
+        </div>
+        <button type="button" onclick="closeSheetModal()" class="rounded-lg px-2 py-1 text-slate-400 hover:bg-slate-800 hover:text-white">✕</button>
       </div>
-      <form id="editForecastForm" onsubmit="saveEditedForecast(event)" class="space-y-4 text-xs">
-        <input type="hidden" id="efId" />
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div>
-            <label class="mb-1 block text-slate-400">Date</label>
-            <input id="efDate" type="date" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Heure</label>
-            <input id="efHeure" type="time" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Modèle</label>
-            <input id="efModele" type="text" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Période</label>
-            <select id="efPeriode" class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white">
-              <option value="Jour">Jour</option>
-              <option value="Nuit">Nuit</option>
-            </select>
-          </div>
+
+      <form id="sheetConfigForm" onsubmit="saveSheetConfig(event)" class="space-y-4 text-xs">
+        <div>
+          <label for="gsSheetUrl" class="mb-1 block font-semibold text-slate-300">URL du Google Sheet cible</label>
+          <input
+            id="gsSheetUrl"
+            type="url"
+            required
+            class="w-full rounded-xl border border-borderdark bg-slatebg px-3 py-2 text-white focus:border-sky-400 focus:outline-none"
+          />
         </div>
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div>
-            <label class="mb-1 block text-slate-400">Température (°C)</label>
-            <input id="efTemp" type="number" step="0.1" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Ressenti (°C)</label>
-            <input id="efRessenti" type="number" step="0.1" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Vent moy. (km/h)</label>
-            <input id="efVent" type="number" step="1" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Rafales (km/h)</label>
-            <input id="efRafales" type="number" step="1" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
+        <div>
+          <label for="gsAppsScriptUrl" class="mb-1 block font-semibold text-emerald-300">
+            URL de déploiement Google Apps Script Web App (<code>/exec</code> — Lecture &amp; Écriture directe)
+          </label>
+          <input
+            id="gsAppsScriptUrl"
+            type="url"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full rounded-xl border border-borderdark bg-slatebg px-3 py-2 text-white focus:border-emerald-400 focus:outline-none"
+          />
+          <p class="mt-1 text-[11px] text-slate-400">
+            Déployez le script ci-dessous dans <strong>Extensions → Apps Script → Déployer → Nouvelle déploiement → Application Web</strong> (Exécuter en tant que : <em>Moi</em>, Accès : <em>Tout le monde</em>), puis collez l'URL <code>/exec</code>.
+          </p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <div>
-            <label class="mb-1 block text-slate-400">Pluie 3h (mm)</label>
-            <input id="efPluie3h" type="number" step="0.1" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
+        <div class="rounded-xl border border-borderdark bg-slatebg/90 p-3">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="font-semibold text-sky-300">Code Apps Script prêt à coller (<code>Code.gs</code>)</span>
+            <button type="button" onclick="copyAppsScriptTemplate()" class="rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 font-semibold text-sky-200 hover:bg-sky-500/25">
+              📋 Copier Code.gs
+            </button>
           </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Pluie jour (mm)</label>
-            <input id="efPluieJour" type="number" step="0.1" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Durée pluie (h)</label>
-            <input id="efDureePluie" type="number" step="0.5" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Humidité (%)</label>
-            <input id="efHumidite" type="number" step="1" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-slate-400">Pression (hPa)</label>
-            <input id="efPression" type="number" step="1" required class="w-full rounded-lg border border-borderdark bg-slatebg px-3 py-2 text-white" />
-          </div>
+          <pre id="appsScriptCodeBlock" class="max-h-40 overflow-auto rounded-lg bg-black/60 p-2.5 font-mono text-[11px] text-slate-300">function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const payload = {
+    horses: readSheetRows_(ss, "Profil Cheval"),
+    rules: readSheetRows_(ss, "Règles Chloé"),
+    manualForecasts: readSheetRows_(ss, "Prévisions"),
+    observations: readSheetRows_(ss, "Observations"),
+    calendar: readSheetRows_(ss, "Calendrier"),
+    locations: readSheetRows_(ss, "Lieux"),
+    models: readSheetRows_(ss, "Liens & Modèles")
+  };
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, data: payload }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents || "{}");
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (body.horses) writeSheetRows_(ss, "Profil Cheval", body.horses);
+  if (body.rules) writeSheetRows_(ss, "Règles Chloé", body.rules);
+  if (body.manualForecasts) writeSheetRows_(ss, "Prévisions", body.manualForecasts);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function readSheetRows_(ss, name) {
+  const sh = ss.getSheetByName(name);
+  if (!sh || sh.getLastRow() &lt; 2) return [];
+  const values = sh.getDataRange().getValues();
+  const headers = values[0].map(String);
+  return values.slice(1).map(row =&gt; {
+    const obj = {};
+    headers.forEach((h, i) =&gt; { if (h) obj[h] = row[i]; });
+    return obj;
+  });
+}
+
+function writeSheetRows_(ss, name, rows) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  sh.clearContents();
+  if (!Array.isArray(rows) || !rows.length) return;
+  const headers = Object.keys(rows[0]);
+  const matrix = [headers, ...rows.map(r =&gt; headers.map(k =&gt; typeof r[k] === "object" ? JSON.stringify(r[k]) : r[k]))];
+  sh.getRange(1, 1, matrix.length, headers.length).setValues(matrix);
+}</pre>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEditModal()" class="rounded-xl border border-borderdark bg-slate-800 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-700">
-            Annuler
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="syncFromGoogleSheet(true)" class="rounded-xl border border-sky-400/30 bg-sky-500/15 px-3.5 py-2 font-semibold text-sky-200 hover:bg-sky-500/25">
+            ↻ Tester lecture Sheet maintenant
           </button>
-          <button type="submit" class="rounded-xl bg-sky-500 px-4 py-2 font-bold text-slate-950 hover:bg-sky-400">
-            Enregistrer les modifications
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeSheetModal()" class="rounded-xl border border-borderdark bg-slate-800 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-700">
+              Fermer
+            </button>
+            <button type="submit" class="rounded-xl bg-emerald-500 px-4 py-2 font-bold text-slate-950 hover:bg-emerald-400">
+              Enregistrer &amp; synchroniser
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -1056,6 +785,8 @@
     // DONNÉES INITIALES ISSUES DU TABLEUR "Météo Cheval — Chloé & Jordan"
     // =======================================================================
     const STORAGE_KEY = "meteo_cheval_chloe_jordan_v2";
+    const DEFAULT_SHEET_URL = "https://docs.google.com/spreadsheets/d/1tLjdt2hU7U2rv1z8KtRm59LNAYwGN_Q_WsNZ47EtP-A/edit?usp=drivesdk&ouid=113499784764789699453";
+    const TARGET_SHEET_TABS = ["Profil Cheval", "Règles Chloé", "Prévisions", "Observations", "Calendrier", "Lieux", "Liens & Modèles"];
 
     const DEFAULT_HORSE_RULES = {
       tempCouv100Max: 4,
@@ -1070,6 +801,12 @@
 
     const INITIAL_STATE = {
       activeHorseId: "horse-1",
+      sheetConfig: {
+        sheetUrl: DEFAULT_SHEET_URL,
+        appsScriptUrl: "",
+        syncMode: "local_fallback", // "apps_script" | "gviz_read" | "local_fallback"
+        lastSyncAt: null
+      },
       horses: [
         {
           id: "horse-1",
@@ -1193,102 +930,244 @@
       }
     }
 
-    function showToast(message, type = "info") {
-      const banner = document.getElementById("toastBanner");
-      const inner = document.getElementById("toastInner");
-      const msg = document.getElementById("toastMessage");
-      if (!banner || !inner || !msg) return;
+    function extractSpreadsheetId(url) {
+      const match = String(url || "").match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : "1tLjdt2hU7U2rv1z8KtRm59LNAYwGN_Q_WsNZ47EtP-A";
+    }
 
-      const styles = {
-        info: "border-sky-500/40 bg-sky-500/15 text-sky-200",
-        success: "border-emerald-500/40 bg-emerald-500/15 text-emerald-200",
-        warn: "border-amber-500/40 bg-amber-500/15 text-amber-200",
-        error: "border-rose-500/40 bg-rose-500/15 text-rose-200"
+    function updateSyncStatusUI() {
+      const dot = document.getElementById("syncStatusDot");
+      const text = document.getElementById("syncStatusText");
+      const bannerText = document.getElementById("mainSheetBannerText");
+      const mode = appState.sheetConfig?.syncMode || "local_fallback";
+      const hasScript = Boolean((appState.sheetConfig?.appsScriptUrl || "").trim());
+
+      if (mode === "apps_script" && hasScript) {
+        if (dot) dot.className = "h-1.5 w-1.5 rounded-full bg-emerald-400";
+        if (text) text.textContent = "Connecté & synchronisé Google Sheet";
+        if (bannerText) {
+          bannerText.innerHTML = `<strong>Connexion Google Sheet active :</strong> lecture &amp; écriture directe via Apps Script sur <code>Profil Cheval</code> &amp; <code>Règles Chloé</code> (cache local actif).`;
+        }
+      } else if (mode === "gviz_read") {
+        if (dot) dot.className = "h-1.5 w-1.5 rounded-full bg-sky-400";
+        if (text) text.textContent = "Lecture Sheet active (Apps Script requis pour écriture auto)";
+        if (bannerText) {
+          bannerText.innerHTML = `<strong>Lecture Google Sheet (GViz) active :</strong> ajoutez l'URL Apps Script <code>/exec</code> pour écrire directement dans <code>Profil Cheval</code> &amp; <code>Règles Chloé</code>.`;
+        }
+      } else {
+        if (dot) dot.className = "h-1.5 w-1.5 rounded-full bg-amber-400";
+        if (text) text.textContent = "Secours local (Sheet non lié)";
+        if (bannerText) {
+          bannerText.innerHTML = `<strong>Secours local actif :</strong> renseignez l'URL Apps Script (<code>/exec</code>) ou partagez le classeur en lecture GViz pour lier <code>Profil Cheval</code> &amp; <code>Règles Chloé</code>.`;
+        }
+      }
+    }
+
+    function openSheetModal() {
+      document.getElementById("gsSheetUrl").value = appState.sheetConfig?.sheetUrl || DEFAULT_SHEET_URL;
+      document.getElementById("gsAppsScriptUrl").value = appState.sheetConfig?.appsScriptUrl || "";
+      const m = document.getElementById("sheetModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeSheetModal() {
+      const m = document.getElementById("sheetModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    async function saveSheetConfig(event) {
+      event.preventDefault();
+      appState.sheetConfig = {
+        ...appState.sheetConfig,
+        sheetUrl: document.getElementById("gsSheetUrl").value.trim() || DEFAULT_SHEET_URL,
+        appsScriptUrl: document.getElementById("gsAppsScriptUrl").value.trim()
       };
-      inner.className = `flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-medium ${styles[type] || styles.info}`;
-      msg.textContent = message;
-      banner.classList.remove("hidden");
+      saveState();
+      updateSyncStatusUI();
+      closeSheetModal();
+      await syncFromGoogleSheet(true);
+      if ((appState.sheetConfig.appsScriptUrl || "").trim()) {
+        await pushStateToGoogleSheet("config_saved");
+      }
     }
 
-    function hideToast() {
-      const banner = document.getElementById("toastBanner");
-      if (banner) banner.classList.add("hidden");
+    function copyAppsScriptTemplate() {
+      const code = document.getElementById("appsScriptCodeBlock")?.textContent || "";
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast("Code Apps Script (Code.gs) copié dans le presse-papiers.", "success");
+        }).catch(() => {
+          showToast("Copiez le bloc Code.gs affiché dans la fenêtre.", "info");
+        });
+      }
     }
 
-    // =======================================================================
-    // BOUTON JUMENT, FORMULAIRE REPLIABLE & RÈGLES PROPRES À CHAQUE CHEVAL
-    // =======================================================================
-    function renderHorseHeader() {
-      const h = getActiveHorse();
-      const r = h.rules;
-      const btnName = document.getElementById("horseButtonName");
-      const btnMeta = document.getElementById("horseButtonMeta");
-      const gearBox = document.getElementById("horseGearSummary");
-      const snapBox = document.getElementById("horseRulesSnapshot");
+    function parseGvizJsonText(rawText) {
+      const start = rawText.indexOf("{");
+      const end = rawText.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error("Réponse GViz invalide");
+      const parsed = JSON.parse(rawText.slice(start, end + 1));
+      const cols = (parsed.table?.cols || []).map(c => (c.label || c.id || "").trim()).filter(Boolean);
+      const rows = parsed.table?.rows || [];
+      return rows.map(r => {
+        const obj = {};
+        (r.c || []).forEach((cell, idx) => {
+          const key = cols[idx] || `col_${idx}`;
+          obj[key] = cell ? (cell.v ?? "") : "";
+        });
+        return obj;
+      });
+    }
 
-      if (btnName) btnName.textContent = h.nom || "Jument";
-      if (btnMeta) btnMeta.textContent = `${h.modeVie} · ${h.tonte} · ${h.lieu}`;
+    async function syncFromGoogleSheet(showFeedback = false) {
+      const scriptUrl = (appState.sheetConfig?.appsScriptUrl || "").trim();
+      const sheetId = extractSpreadsheetId(appState.sheetConfig?.sheetUrl || DEFAULT_SHEET_URL);
 
-      if (gearBox) {
-        gearBox.innerHTML = `
-          <span class="rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-slate-300">
-            Couv. 100g : <strong class="${h.couverture100 === "Oui" ? "text-emerald-300" : "text-slate-400"}">${h.couverture100}</strong>
-          </span>
-          <span class="rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-slate-300">
-            Imperméable : <strong class="${h.impermeable === "Oui" ? "text-sky-300" : "text-slate-400"}">${h.impermeable}</strong>
-          </span>
-          <span class="rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-slate-300">
-            Roundballer : <strong class="text-amber-300">${h.protectionRoundballer}</strong>
-          </span>
-        `;
+      if (scriptUrl) {
+        try {
+          const res = await fetch(scriptUrl, { method: "GET", cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const payload = await res.json();
+          const data = payload.data || payload;
+
+          if (Array.isArray(data.horses) && data.horses.length) {
+            appState.horses = data.horses.map((row, idx) => ({
+              id: row.id || `horse-gs-${idx + 1}`,
+              nom: row.nom || row.Nom || "Jument",
+              lieu: row.lieu || row.Lieu || "Allauch",
+              modeVie: row.modeVie || row["Mode de vie"] || "Pré / Paddock",
+              tonte: row.tonte || row.Tonte || "Non tondu",
+              couverture100: row.couverture100 || row["Couverture 100g"] || "Oui",
+              impermeable: row.impermeable || row["Imperméable"] || "Oui",
+              protectionRoundballer: row.protectionRoundballer || row["Protection Roundballer"] || "Bâche / Filet",
+              notes: row.notes || row.Notes || "",
+              rules: {
+                ...DEFAULT_HORSE_RULES,
+                ...(typeof row.rules === "string" && row.rules ? JSON.parse(row.rules) : (row.rules || {}))
+              }
+            }));
+            appState.activeHorseId = appState.horses[0].id;
+          }
+
+          if (Array.isArray(data.manualForecasts) && data.manualForecasts.length) {
+            appState.manualForecasts = data.manualForecasts.map((f, i) => ({
+              id: f.id || `mq-gs-${i + 1}`,
+              date: f.date || f.Date || "",
+              moment: f.moment || f.Moment || "matin",
+              pluie: f.pluie || f.Pluie || "Sec / Aucune",
+              temp: f.temp || f["Température"] || "Doux (13 à 20°C)",
+              vent: f.vent || f.Vent || "Calme / Faible",
+              nuages: f.nuages || f.Nuages || "Peu nuageux / Éclaircies",
+              instabilite: f.instabilite || f["Instabilité"] || "Stable / Calme"
+            }));
+          }
+
+          appState.sheetConfig.syncMode = "apps_script";
+          appState.sheetConfig.lastSyncAt = new Date().toISOString();
+          saveState();
+          updateSyncStatusUI();
+          renderHorseHeader();
+          renderHorsesRulesSection();
+          renderManualForecastsTable();
+          if (showFeedback) showToast("Synchronisé directement avec Google Sheet (Apps Script).", "success");
+          return;
+        } catch (err) {
+          console.warn("Lecture Apps Script indisponible, tentative GViz :", err);
+        }
       }
 
-      if (snapBox) {
-        snapBox.innerHTML = `
-          <div class="rounded-xl border border-sky-500/25 bg-slatebg/85 p-3">
-            <div class="text-[11px] text-slate-400">Règles couverture (${h.nom})</div>
-            <div class="mt-1 text-xs font-bold text-sky-300">
-              100g ≤ ${r.tempCouv100Max}°C · Imp. ≤ ${r.tempImperMax}°C · Pluie &gt; ${r.rainMinMm}mm
-            </div>
-          </div>
-          <div class="rounded-xl border border-amber-500/25 bg-slatebg/85 p-3">
-            <div class="text-[11px] text-slate-400">Règles roundballer (${h.nom})</div>
-            <div class="mt-1 text-xs font-bold text-amber-300">
-              &gt; ${r.roundballerDayMmGt} mm/j ou &gt; ${r.roundballerHourMmGt} mm/h
-            </div>
-          </div>
-        `;
+      // Tentative de lecture directe publique/partagée via Google Visualization API (gviz)
+      try {
+        const gvizUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent("Profil Cheval")}`;
+        const res = await fetch(gvizUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const rows = parseGvizJsonText(text);
+        if (rows.length) {
+          appState.horses = rows.map((row, idx) => ({
+            id: row.id || `horse-gviz-${idx + 1}`,
+            nom: row.nom || row.Nom || appState.horses[0]?.nom || "Jument",
+            lieu: row.lieu || row.Lieu || "Allauch",
+            modeVie: row.modeVie || row["Mode de vie"] || "Pré / Paddock",
+            tonte: row.tonte || row.Tonte || "Non tondu",
+            couverture100: row.couverture100 || row["Couverture 100g"] || "Oui",
+            impermeable: row.impermeable || row["Imperméable"] || "Oui",
+            protectionRoundballer: row.protectionRoundballer || row["Protection Roundballer"] || "Bâche / Filet",
+            notes: row.notes || row.Notes || "",
+            rules: { ...DEFAULT_HORSE_RULES }
+          }));
+          appState.activeHorseId = appState.horses[0].id;
+        }
+        appState.sheetConfig.syncMode = "gviz_read";
+        appState.sheetConfig.lastSyncAt = new Date().toISOString();
+        saveState();
+        updateSyncStatusUI();
+        renderHorseHeader();
+        renderHorsesRulesSection();
+        if (showFeedback) showToast("Lecture Google Sheet (GViz) active. Ajoutez l'URL Apps Script pour l'écriture auto.", "info");
+        return;
+      } catch (err) {
+        console.warn("Lecture GViz indisponible, repli cache local :", err);
       }
 
-      document.getElementById("hpNom").value = h.nom;
-      document.getElementById("hpLieu").value = h.lieu;
-      document.getElementById("hpModeVie").value = h.modeVie;
-      document.getElementById("hpTonte").value = h.tonte;
-      document.getElementById("hpCouv100").value = h.couverture100;
-      document.getElementById("hpImper").value = h.impermeable;
-      document.getElementById("hpRoundballer").value = h.protectionRoundballer;
-      document.getElementById("hpNotes").value = h.notes || "";
-      document.getElementById("hpSeuilCouv100").value = r.tempCouv100Max;
-      document.getElementById("hpSeuilImper").value = r.tempImperMax;
-      document.getElementById("hpRbJour").value = r.roundballerDayMmGt;
-      document.getElementById("hpRbHeure").value = r.roundballerHourMmGt;
+      appState.sheetConfig.syncMode = "local_fallback";
+      saveState();
+      updateSyncStatusUI();
+      if (showFeedback) showToast("Classeur privé ou hors-ligne : mode secours local actif.", "warn");
     }
 
-    function toggleHorseForm(forceState = null) {
-      const panel = document.getElementById("horseProfilePanel");
-      const btn = document.getElementById("horseToggleBtn");
-      const chevron = document.getElementById("horseChevron");
-      if (!panel) return;
+    async function pushStateToGoogleSheet(reason = "update") {
+      const scriptUrl = (appState.sheetConfig?.appsScriptUrl || "").trim();
+      if (!scriptUrl) {
+        updateSyncStatusUI();
+        return false;
+      }
 
-      const isCurrentlyOpen = !panel.classList.contains("hidden");
-      const nextOpen = typeof forceState === "boolean" ? forceState : !isCurrentlyOpen;
-
-      panel.classList.toggle("hidden", !nextOpen);
-      if (btn) btn.setAttribute("aria-expanded", String(nextOpen));
-      if (chevron) chevron.textContent = nextOpen ? "Fermer ▴" : "Paramètres ▾";
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            reason,
+            updatedAt: new Date().toISOString(),
+            horses: appState.horses,
+            rules: appState.horses.map(h => ({ horseId: h.id, nom: h.nom, ...h.rules })),
+            manualForecasts: appState.manualForecasts
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        appState.sheetConfig.syncMode = "apps_script";
+        appState.sheetConfig.lastSyncAt = new Date().toISOString();
+        saveState();
+        updateSyncStatusUI();
+        return true;
+      } catch (err) {
+        console.warn("Écriture Google Sheet échouée, conservée en cache local :", err);
+        appState.sheetConfig.syncMode = "local_fallback";
+        saveState();
+        updateSyncStatusUI();
+        showToast("Écriture directe Google Sheet indisponible : conservé en cache local.", "warn");
+        return false;
+      }
     }
 
-    function saveHorseProfile(event) {
+    function renderHorsesRulesSection() {
+      const sel = document.getElementById("horseRuleSelect");
+      const active = getActiveHorse();
+      const r = active.rules;
+
+      if (sel) {
+        sel.innerHTML = appState.horses.map(h => `<option value="${h.id}" ${h.id === active.id ? "selected" : ""}>${h.nom} (${h.modeVie})</option>`).join("");
+      }
+
+      const title = document.getElementById("activeHorseRulesTitle");
+      if (title) title.textContent = `Règles propres à : ${active.nom}`;
+
+      document.getElementById("hrTemp100").value = r.tempCouv100Max;
+    async function saveHorseProfile(event) {
       event.preventDefault();
       const h = getActiveHorse();
       h.nom = document.getElementById("hpNom").value.trim() || "Jument";
@@ -1310,79 +1189,11 @@
       updateMarkerPopup(appState.location.nom, appState.location.lat, appState.location.lon, appState.location.altitude);
       toggleHorseForm(false);
 
-      const badge = document.getElementById("horseLocalEditBadge");
-      if (badge) badge.textContent = "Modifié en local (Sheet non lié)";
-      showToast(`État local mis à jour pour "${h.nom}" (synchro Google Sheet non encore branchée).`, "warn");
-    }
-
-    // =======================================================================
-    // SOUS-ONGLET CHEVAUX & RÈGLES PROPRES À CHAQUE CHEVAL (DANS COMPARAISON)
-    // =======================================================================
-    function switchCompareSubTab(subTab) {
-      const weatherEl = document.getElementById("compareSubWeather");
-      const horsesEl = document.getElementById("compareSubHorses");
-      const btnWeather = document.getElementById("btnSubCompareWeather");
-      const btnHorses = document.getElementById("btnSubCompareHorses");
-
-      const isHorses = subTab === "horses";
-      weatherEl?.classList.toggle("hidden", isHorses);
-      horsesEl?.classList.toggle("hidden", !isHorses);
-
-      if (btnWeather && btnHorses) {
-        if (isHorses) {
-          btnHorses.className = "rounded-xl border px-3.5 py-2 text-xs font-bold transition bg-amber-400 text-slate-950 border-amber-300";
-          btnWeather.className = "rounded-xl border px-3.5 py-2 text-xs font-bold transition bg-slate-800 text-slate-200 border-borderdark hover:bg-slate-700";
-        } else {
-          btnWeather.className = "rounded-xl border px-3.5 py-2 text-xs font-bold transition bg-sky-500 text-slate-950 border-sky-400";
-          btnHorses.className = "rounded-xl border px-3.5 py-2 text-xs font-bold transition bg-slate-800 text-amber-300 border-amber-500/35 hover:bg-slate-700";
-        }
-      }
-
-      if (isHorses) {
-        renderHorsesRulesSection();
-      }
-    }
-
-    function renderHorsesRulesSection() {
-      const sel = document.getElementById("horseRuleSelect");
-      const active = getActiveHorse();
-      const r = active.rules;
-
-      if (sel) {
-        sel.innerHTML = appState.horses.map(h => `<option value="${h.id}" ${h.id === active.id ? "selected" : ""}>${h.nom} (${h.modeVie})</option>`).join("");
-      }
-
-      const title = document.getElementById("activeHorseRulesTitle");
-      if (title) title.textContent = `Règles propres à : ${active.nom}`;
-
-      document.getElementById("hrTemp100").value = r.tempCouv100Max;
-      document.getElementById("hrTempImper").value = r.tempImperMax;
-      document.getElementById("hrRainColdTemp").value = r.rainColdTempThreshold;
-      document.getElementById("hrRainMinMm").value = r.rainMinMm;
-      document.getElementById("hrDurDay").value = r.rainDurationDayGt;
-      document.getElementById("hrDurNight").value = r.rainDurationNightGt;
-      document.getElementById("hrRbDay").value = r.roundballerDayMmGt;
-      document.getElementById("hrRbHour").value = r.roundballerHourMmGt;
-
-      const cards = document.getElementById("allHorsesRulesCards");
-      if (cards) {
-        cards.innerHTML = appState.horses.map(h => {
-          const hr = { ...DEFAULT_HORSE_RULES, ...(h.rules || {}) };
-          return `
-            <div class="rounded-xl border ${h.id === active.id ? "border-amber-400/50 bg-amber-500/5" : "border-borderdark bg-slatebg/60"} p-4 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-sm font-bold text-white">🐎 ${h.nom}</span>
-                <span class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">${h.modeVie} · ${h.tonte}</span>
-              </div>
-              <div class="mt-2.5 grid grid-cols-2 gap-2 text-slate-300">
-                <div>Couv. 100 : <strong class="text-sky-300">≤ ${hr.tempCouv100Max}°C</strong> (${h.couverture100})</div>
-                <div>Imperméable : <strong class="text-sky-300">≤ ${hr.tempImperMax}°C</strong> (${h.impermeable})</div>
-                <div>Pluie prolongée : <strong class="text-indigo-300">&gt; ${hr.rainMinMm} mm</strong> (${hr.rainDurationDayGt}h j / ${hr.rainDurationNightGt}h n)</div>
-                <div>Roundballer : <strong class="text-amber-300">&gt; ${hr.roundballerDayMmGt} mm/j</strong> (${h.protectionRoundballer})</div>
-              </div>
-            </div>
-          `;
-        }).join("");
+      const synced = await pushStateToGoogleSheet("horse_profile_update");
+      if (synced) {
+        showToast(`Profil & règles de "${h.nom}" synchronisés avec Google Sheet.`, "success");
+      } else {
+        showToast(`Sauvegardé en cache local pour "${h.nom}" (configurez Apps Script /exec pour écriture Sheet).`, "warn");
       }
     }
 
@@ -1399,9 +1210,7 @@
       if (!f) return;
       const next = typeof force === "boolean" ? force : f.classList.contains("hidden");
       f.classList.toggle("hidden", !next);
-    }
-
-    function createHorseWithRules(event) {
+    async function createHorseWithRules(event) {
       event.preventDefault();
       const newHorse = {
         id: "horse-" + Date.now(),
@@ -1426,10 +1235,11 @@
       renderHorsesRulesSection();
       toggleNewHorseRuleForm(false);
       document.getElementById("newHorseRuleForm").reset();
+      await pushStateToGoogleSheet("horse_created");
       showToast(`Cheval "${newHorse.nom}" ajouté avec ses règles propres.`, "success");
     }
 
-    function saveHorseSpecificRules(event) {
+    async function saveHorseSpecificRules(event) {
       event.preventDefault();
       const active = getActiveHorse();
       active.rules = {
@@ -1445,34 +1255,37 @@
       saveState();
       renderHorseHeader();
       renderHorsesRulesSection();
+      await pushStateToGoogleSheet("horse_rules_update");
       showToast(`Règles enregistrées pour ${active.nom}.`, "success");
     }
+    async function saveManualQualitativeForecast(event) {
+      event.preventDefault();
+      const editId = document.getElementById("mqEditId").value;
+      const entry = {
+        id: editId || ("mq-" + Date.now()),
+        date: document.getElementById("mqDate").value,
+        moment: document.getElementById("mqMoment").value,
+        pluie: document.getElementById("mqPluie").value,
+        temp: document.getElementById("mqTemp").value,
+        vent: document.getElementById("mqVent").value,
+        nuages: document.getElementById("mqNuages").value,
+        instabilite: document.getElementById("mqInstabilite").value
+      };
 
-    // =======================================================================
-    // CARTE INTERACTIVE (LEAFLET)
-    // =======================================================================
-    const MAP_SPOTS = {
-      allauch_paddock: {
-        label: "Allauch — Paddock & Roundballer",
-        lat: 43.3557,
-        lon: 5.51962,
-        alt: 227,
-        cp: "13190"
-      },
-      allauch_centre: {
-        label: "Allauch Village (13190)",
-        lat: 43.3358,
-        lon: 5.4836,
-        alt: 240,
-        cp: "13190"
-      },
-      plan_de_cuques: {
-        label: "Plan-de-Cuques proche",
-        lat: 43.3450,
-        lon: 5.4620,
-        alt: 210,
-        cp: "13380"
+      if (editId) {
+        const idx = appState.manualForecasts.findIndex(item => item.id === editId);
+        if (idx !== -1) appState.manualForecasts[idx] = entry;
+        showToast(`Prévision du ${entry.date} (${entry.moment}) modifiée.`, "success");
+      } else {
+        appState.manualForecasts.push(entry);
+        showToast(`Prévision ajoutée pour le ${entry.date} (${entry.moment}).`, "success");
       }
+
+      saveState();
+      cancelManualEdit();
+      renderManualForecastsTable();
+      await pushStateToGoogleSheet("manual_forecast_save");
+    }
     };
 
     function initMap() {
@@ -1829,11 +1642,11 @@
       document.getElementById("btnSubmitManualForecast").textContent = "➕ Enregistrer cette prévision";
       document.getElementById("btnCancelManualEdit").classList.add("hidden");
     }
-
-    function deleteManualForecast(id) {
+    async function deleteManualForecast(id) {
       appState.manualForecasts = appState.manualForecasts.filter(f => f.id !== id);
       saveState();
       renderManualForecastsTable();
+      await pushStateToGoogleSheet("manual_forecast_delete");
       showToast("Prévision manuelle supprimée.", "warn");
     }
 
@@ -1963,13 +1776,15 @@
     // INITIALISATION AU CHARGEMENT DE LA PAGE
     // =======================================================================
     window.addEventListener("DOMContentLoaded", () => {
+      updateSyncStatusUI();
       renderHorseHeader();
       renderModelsSection();
       renderManualForecastsTable();
       renderHorsesRulesSection();
       initManualForecastDate();
       initMap();
+      syncFromGoogleSheet(false);
     });
   </script>
 </body>
-</html></selection-tag>
+</html>
