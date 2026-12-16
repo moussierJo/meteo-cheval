@@ -93,13 +93,13 @@
             <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">
               Météo Cheval — Chloé &amp; Jordan
             </h1>
-            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200" title="Feuille : Météo Cheval — Chloé & Jordan · Onglets : Profil Cheval & Règles Chloé">
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-200" title="Synchro Google Sheet : non branchée côté application (sauvegarde locale active). Cible tableur : Météo Cheval — Chloé &amp; Jordan (onglets Profil Cheval &amp; Règles Chloé).">
               <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-              Local uniquement · Sheet non branché
+              Synchro Google Sheet : non branchée côté application (sauvegarde locale active)
             </span>
           </div>
           <p class="text-xs text-slate-400">
-            Lieu principal : <strong class="text-slate-200">Allauch (13190)</strong> · Alt. <strong class="text-slate-200">227 m</strong> · ID Météociel <strong class="text-slate-200">3479</strong>
+            Lieu principal : <strong class="text-slate-200">Allauch (13190)</strong> · Alt. <strong class="text-slate-200">227 m</strong> · ID Météociel <strong class="text-slate-200">3479</strong> · <span class="text-amber-300/90">Cible tableur : Météo Cheval — Chloé &amp; Jordan (onglets Profil Cheval &amp; Règles Chloé)</span>
           </p>
         </div>
       </div>
@@ -159,10 +159,10 @@
       <section class="rounded-2xl border border-borderdark bg-cardbg p-4 shadow-lg sm:p-5">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
           <div>
-            <strong>Synchro Google Sheet :</strong> non branchée côté application (sauvegarde locale active). Cible tableur : <code>Météo Cheval — Chloé &amp; Jordan</code> (onglets <code>Profil Cheval</code> &amp; <code>Règles Chloé</code>).
+            <strong>Synchro Google Sheet :</strong> non branchée côté application (sauvegarde locale active). <strong>Cible tableur :</strong> Météo Cheval — Chloé &amp; Jordan (onglets <code>Profil Cheval</code> &amp; <code>Règles Chloé</code>).
           </div>
           <span id="horseLocalEditBadge" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-semibold text-amber-100">
-            État local à jour
+            Sauvegarde locale active
           </span>
         </div>
 
@@ -779,6 +779,15 @@
       <!-- SOUS-ONGLET B : ESPACE UNIQUE DÉDIÉ AUX CHEVAUX & LEURS RÈGLES PROPRES -->
       <div id="compareSubHorses" class="hidden space-y-6">
         <section class="rounded-2xl border border-amber-500/35 bg-cardbg p-4 shadow-lg sm:p-6">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
+            <div>
+              <strong>Synchro Google Sheet :</strong> non branchée côté application (sauvegarde locale active). <strong>Cible tableur :</strong> Météo Cheval — Chloé &amp; Jordan (onglets <code>Profil Cheval</code> &amp; <code>Règles Chloé</code>).
+            </div>
+            <span class="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-semibold text-amber-100">
+              Règles par cheval
+            </span>
+          </div>
+
           <div class="mb-5 flex flex-col gap-3 border-b border-borderdark pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <span class="rounded-md bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-300">ESPACE UNIQUE CHEVAUX &amp; RÈGLES</span>
@@ -1439,219 +1448,6 @@
       showToast(`Règles enregistrées pour ${active.nom}.`, "success");
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        const badge = document.getElementById("syncStatusBadge");
-        if (badge) {
-          badge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Enregistré à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
-        }
-      } catch (err) {
-        showToast("Erreur lors de la sauvegarde locale.", "error");
-      }
-    }
-
-    function showToast(message, type = "info") {
-      const banner = document.getElementById("toastBanner");
-      const inner = document.getElementById("toastInner");
-      const msg = document.getElementById("toastMessage");
-      if (!banner || !inner || !msg) return;
-
-      const styles = {
-        info: "border-sky-500/40 bg-sky-500/15 text-sky-200",
-        success: "border-emerald-500/40 bg-emerald-500/15 text-emerald-200",
-        warn: "border-amber-500/40 bg-amber-500/15 text-amber-200",
-        error: "border-rose-500/40 bg-rose-500/15 text-rose-200"
-      };
-      inner.className = `flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-medium ${styles[type] || styles.info}`;
-      msg.textContent = message;
-      banner.classList.remove("hidden");
-    }
-
-    function hideToast() {
-      const banner = document.getElementById("toastBanner");
-      if (banner) banner.classList.add("hidden");
-    }
-
-    // =======================================================================
-    // ABAQUE CHLOÉ : CALCUL DES RECOMMANDATIONS CHEVAL & ROUNDBALLER
-    // =======================================================================
-    function computeAbaqueRecommendations(entry, horse = appState.horse) {
-      const temp = Number(entry.temp);
-      const pluie3h = Number(entry.pluie3h);
-      const pluieJour = Number(entry.pluieJour);
-      const dureePluie = Number(entry.dureePluie);
-      const isNight = String(entry.periode).toLowerCase() === "nuit";
-      const minDuration = isNight ? 4 : 3;
-
-      // Pluie prolongée selon abaque : > 3h jour (> 4h nuit) et > 1 mm
-      const prolongedRain = dureePluie > minDuration && (pluieJour > 1 || pluie3h > 1);
-
-      let recoCheval = "Aucune";
-
-      if (temp <= 4 && temp >= -5) {
-        // Froid intense (-5 °C à 4 °C, Toutes conditions) -> Couverture 100
-        recoCheval = horse.couverture100 === "Oui" ? "Couverture 100" : "Imperméable";
-      } else if (temp < 6 && prolongedRain) {
-        // Pluie + Froid (< 6 °C, > 3h j / > 4h n et > 1 mm) -> Couverture 100
-        recoCheval = horse.couverture100 === "Oui" ? "Couverture 100" : "Imperméable";
-      } else if (temp >= 6 && prolongedRain) {
-        // Pluie uniquement (>= 6 °C, > 3h j / > 4h n et > 1 mm) -> Imperméable
-        recoCheval = horse.impermeable === "Oui" ? "Imperméable" : "Aucune";
-      } else if (temp > 4 && temp <= 8 && !prolongedRain) {
-        // Froid modéré (4 °C à 8 °C, Hors pluie prolongée) -> Imperméable
-        recoCheval = horse.impermeable === "Oui" ? "Imperméable" : "Aucune";
-      }
-
-      // Roundballer : > 5 mm/jour OU > 1 mm/h (estimé sur pluie3h / 3)
-      const rainPerHourEst = pluie3h / 3;
-      const coverRoundballer = pluieJour > 5 || rainPerHourEst > 1;
-      const recoRoundballer = coverRoundballer ? "Couvrir roundballer" : "Laisser découvert";
-
-      return { recoCheval, recoRoundballer, prolongedRain, coverRoundballer };
-    }
-
-    function updateLiveAbaquePreview() {
-      const sample = {
-        temp: document.getElementById("fTemp")?.value ?? 10,
-        pluie3h: document.getElementById("fPluie3h")?.value ?? 0,
-        pluieJour: document.getElementById("fPluieJour")?.value ?? 0,
-        dureePluie: document.getElementById("fDureePluie")?.value ?? 0,
-        periode: document.getElementById("fPeriode")?.value ?? "Jour"
-      };
-      const res = computeAbaqueRecommendations(sample);
-      const horseEl = document.getElementById("liveRecoHorse");
-      const rbEl = document.getElementById("liveRecoRoundballer");
-
-      if (horseEl) {
-        horseEl.textContent = res.recoCheval;
-        horseEl.className = res.recoCheval === "Aucune"
-          ? "rounded-md bg-slate-800 px-2 py-0.5 text-slate-300"
-          : res.recoCheval.includes("100")
-            ? "rounded-md bg-rose-500/20 px-2 py-0.5 text-rose-300 font-semibold"
-            : "rounded-md bg-sky-500/20 px-2 py-0.5 text-sky-300 font-semibold";
-      }
-      if (rbEl) {
-        rbEl.textContent = res.recoRoundballer;
-        rbEl.className = res.coverRoundballer
-          ? "rounded-md bg-amber-500/20 px-2 py-0.5 text-amber-300 font-semibold"
-          : "rounded-md bg-slate-800 px-2 py-0.5 text-slate-300";
-      }
-    }
-
-    // =======================================================================
-    // BOUTON JUMENT & FORMULAIRE REPLIABLE
-    // =======================================================================
-    function renderHorseHeader() {
-      const h = appState.horse;
-      const btnName = document.getElementById("horseButtonName");
-      const btnMeta = document.getElementById("horseButtonMeta");
-      const gearBox = document.getElementById("horseGearSummary");
-
-      if (btnName) btnName.textContent = h.nom || "Jument";
-      if (btnMeta) btnMeta.textContent = `${h.modeVie} · ${h.tonte} · ${h.lieu}`;
-
-      if (gearBox) {
-        gearBox.innerHTML = `
-          <span class="rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-slate-300">
-            Couv. 100g : <strong class="${h.couverture100 === "Oui" ? "text-emerald-300" : "text-slate-400"}">${h.couverture100}</strong>
-          </span>
-          <span class="rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-slate-300">
-            Imperméable : <strong class="${h.impermeable === "Oui" ? "text-sky-300" : "text-slate-400"}">${h.impermeable}</strong>
-          </span>
-          <span class="rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-slate-300">
-            Roundballer : <strong class="text-amber-300">${h.protectionRoundballer}</strong>
-          </span>
-        `;
-      }
-
-      // Synchronise les champs du formulaire
-      document.getElementById("hpNom").value = h.nom;
-      document.getElementById("hpLieu").value = h.lieu;
-      document.getElementById("hpModeVie").value = h.modeVie;
-      document.getElementById("hpTonte").value = h.tonte;
-      document.getElementById("hpCouv100").value = h.couverture100;
-      document.getElementById("hpImper").value = h.impermeable;
-      document.getElementById("hpRoundballer").value = h.protectionRoundballer;
-      document.getElementById("hpNotes").value = h.notes;
-
-      renderChloeImmediateAdvice();
-    }
-
-    function toggleHorseForm(forceState = null) {
-      const panel = document.getElementById("horseProfilePanel");
-      const btn = document.getElementById("horseToggleBtn");
-      const chevron = document.getElementById("horseChevron");
-      if (!panel) return;
-
-      const isCurrentlyOpen = !panel.classList.contains("hidden");
-      const nextOpen = typeof forceState === "boolean" ? forceState : !isCurrentlyOpen;
-
-      panel.classList.toggle("hidden", !nextOpen);
-      if (btn) btn.setAttribute("aria-expanded", String(nextOpen));
-      if (chevron) chevron.textContent = nextOpen ? "Fermer ▴" : "Paramètres ▾";
-    }
-
-    function saveHorseProfile(event) {
-      event.preventDefault();
-      appState.horse = {
-        nom: document.getElementById("hpNom").value.trim() || "Jument",
-        lieu: document.getElementById("hpLieu").value.trim() || "Allauch",
-        modeVie: document.getElementById("hpModeVie").value,
-        tonte: document.getElementById("hpTonte").value,
-        couverture100: document.getElementById("hpCouv100").value,
-        impermeable: document.getElementById("hpImper").value,
-        protectionRoundballer: document.getElementById("hpRoundballer").value,
-        notes: document.getElementById("hpNotes").value.trim()
-      };
-
-      // Recalcule les recommandations des prévisions selon le profil mis à jour
-      appState.forecasts = appState.forecasts.map(f => {
-        const rec = computeAbaqueRecommendations(f, appState.horse);
-        return { ...f, recoCheval: rec.recoCheval, recoRoundballer: rec.recoRoundballer };
-      });
-
-      saveState();
-      renderHorseHeader();
-      renderForecastsTables();
-      renderComparisonView();
-      toggleHorseForm(false);
-      showToast(`Profil de "${appState.horse.nom}" enregistré et recommandations recalculées.`, "success");
-    }
-
-    function renderChloeImmediateAdvice() {
-      const box = document.getElementById("chloeImmediateAdvice");
-      if (!box) return;
-
-      const latest = appState.forecasts[appState.forecasts.length - 1];
-      if (!latest) {
-        box.innerHTML = `<div class="rounded-xl border border-borderdark bg-slatebg/80 p-3 text-xs text-slate-400">Aucune prévision enregistrée pour le moment.</div>`;
-        return;
-      }
-
-      const rec = computeAbaqueRecommendations(latest, appState.horse);
-      box.innerHTML = `
-        <div class="rounded-xl border border-sky-500/25 bg-slatebg/85 p-3">
-          <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <span>Précaution jument (${latest.date} ${latest.heure})</span>
-            <span class="text-slate-300">${latest.temp}°C · ${latest.pluieJour} mm/j</span>
-          </div>
-          <div class="mt-1 text-sm font-bold ${rec.recoCheval === "Aucune" ? "text-emerald-300" : "text-sky-300"}">
-            ${rec.recoCheval === "Aucune" ? "✅ Aucune couverture requise" : `🧥 ${rec.recoCheval}`}
-          </div>
-        </div>
-        <div class="rounded-xl border border-amber-500/25 bg-slatebg/85 p-3">
-          <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <span>Roundballer (${appState.horse.protectionRoundballer})</span>
-            <span class="text-slate-300">Pluie 3h : ${latest.pluie3h} mm</span>
-          </div>
-          <div class="mt-1 text-sm font-bold ${rec.coverRoundballer ? "text-amber-300" : "text-emerald-300"}">
-            ${rec.coverRoundballer ? "🌾 Couvrir le roundballer" : "🌾 Laisser découvert"}
-          </div>
-        </div>
-      `;
-    }
-
     // =======================================================================
     // CARTE INTERACTIVE (LEAFLET)
     // =======================================================================
@@ -1726,12 +1522,13 @@
 
     function updateMarkerPopup(name, lat, lon, alt) {
       if (!leafletMarker) return;
+      const activeHorse = getActiveHorse();
       leafletMarker.setLatLng([lat, lon]);
       leafletMarker.bindPopup(
         `<div style="color:#0f172a;font-size:12px;">
           <strong>🐎 ${name}</strong><br/>
-          Jument : <strong>${appState.horse.nom}</strong><br/>
-          Lat ${Number(lat).toFixed(4)} · Lon ${Number(lon).toFixed(4)} · Alt. ${alt} m
+          Cheval : <strong>${activeHorse.nom}</strong><br/>
+          Lat ${Number(lat).toFixed(4)} · Lon ${Number(lon).toFixed(5)} · Alt. ${alt} m
         </div>`
       );
       const coordsText = document.getElementById("mapCoordsText");
@@ -2102,221 +1899,6 @@
       }
     }
 
-    function findMatchingObservation(forecast) {
-      // Correspondance exacte date + heure, sinon même date
-      return (
-        appState.observations.find(o => o.date === forecast.date && o.heure === forecast.heure) ||
-        appState.observations.find(o => o.date === forecast.date) ||
-        null
-      );
-    }
-
-    function renderComparisonView() {
-      const tbody = document.getElementById("compareTbody");
-      const obsTbody = document.getElementById("obsTbody");
-
-      let deltas = [];
-
-      if (tbody) {
-        tbody.innerHTML = appState.forecasts.map(f => {
-          const obs = findMatchingObservation(f);
-          let realTempHtml = `<span class="text-slate-500">—</span>`;
-          let deltaHtml = `<span class="text-slate-500">—</span>`;
-          let realRainHtml = `<span class="text-slate-500">—</span>`;
-          let realTerrainHtml = `<span class="text-slate-500">Aucun relevé</span>`;
-
-          if (obs) {
-            const diff = Number((Number(obs.tempReelle) - Number(f.temp)).toFixed(1));
-            deltas.push(diff);
-            realTempHtml = `<strong class="text-emerald-300">${obs.tempReelle}°C</strong>`;
-            const diffColor = diff === 0 ? "text-emerald-300" : Math.abs(diff) <= 1.5 ? "text-sky-300" : "text-amber-300";
-            deltaHtml = `<span class="font-bold ${diffColor}">${diff > 0 ? "+" : ""}${diff}°C</span>`;
-            realRainHtml = `<span class="text-emerald-300">${obs.pluieObs} mm</span>`;
-            realTerrainHtml = `
-              <div class="text-slate-200">${obs.etatCielSol}</div>
-              <div class="text-[11px] text-slate-400">Couv: ${obs.couverturePosee} · RB: ${obs.roundballerCouvert}</div>
-            `;
-          }
-
-          return `
-            <tr class="hover:bg-cardhover/60">
-              <td class="whitespace-nowrap px-3 py-2.5 font-medium text-white">${f.date} <span class="text-sky-300">${f.heure}</span></td>
-              <td class="whitespace-nowrap px-3 py-2.5"><span class="rounded bg-slate-800 px-2 py-0.5 text-slate-200">${f.modele}</span></td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-slate-200">${f.temp}°C <span class="text-slate-400">(ress. ${f.ressenti}°C)</span></td>
-              <td class="whitespace-nowrap px-3 py-2.5">${realTempHtml}</td>
-              <td class="whitespace-nowrap px-3 py-2.5">${deltaHtml}</td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-slate-200">${f.pluie3h} / ${f.pluieJour} / ${f.dureePluie}h</td>
-              <td class="whitespace-nowrap px-3 py-2.5">${realRainHtml}</td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-slate-200">${f.vent} / ${f.rafales} km/h</td>
-              <td class="px-3 py-2.5">
-                <div class="font-semibold text-sky-300">${f.recoCheval}</div>
-                <div class="text-[11px] text-amber-300">${f.recoRoundballer}</div>
-              </td>
-              <td class="px-3 py-2.5">${realTerrainHtml}</td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-right">
-                <button
-                  type="button"
-                  onclick="openEditForecastModal('${f.id}')"
-                  class="rounded-lg bg-sky-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-sky-400"
-                >
-                  ✏️ Modifier
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      // Mise à jour des KPIs
-      document.getElementById("kpiForecastTotal").textContent = String(appState.forecasts.length);
-      document.getElementById("kpiObsTotal").textContent = String(appState.observations.length);
-
-      const avgDeltaEl = document.getElementById("kpiTempDelta");
-      const avgDeltaSub = document.getElementById("kpiTempDeltaSub");
-      if (avgDeltaEl && avgDeltaSub) {
-        if (deltas.length) {
-          const avg = Number((deltas.reduce((a, b) => a + b, 0) / deltas.length).toFixed(1));
-          avgDeltaEl.textContent = `${avg > 0 ? "+" : ""}${avg} °C`;
-          avgDeltaSub.textContent = `Calculé sur ${deltas.length} correspondance(s)`;
-        } else {
-          avgDeltaEl.textContent = "—";
-          avgDeltaSub.textContent = "Ajoutez un relevé réel pour comparer";
-        }
-      }
-
-      const latest = appState.forecasts[appState.forecasts.length - 1];
-      const kpiPrecs = document.getElementById("kpiActivePrecs");
-      if (latest && kpiPrecs) {
-        kpiPrecs.textContent = `${latest.recoCheval} · ${latest.recoRoundballer}`;
-      }
-
-      // Journal des observations terrain
-      if (obsTbody) {
-        if (!appState.observations.length) {
-          obsTbody.innerHTML = `<tr><td colspan="10" class="px-4 py-5 text-center text-slate-400">Aucune observation terrain enregistrée.</td></tr>`;
-        } else {
-          obsTbody.innerHTML = [...appState.observations].reverse().map(o => `
-            <tr class="hover:bg-cardhover/60">
-              <td class="whitespace-nowrap px-3 py-2.5 font-medium text-white">${o.date} <span class="text-emerald-300">${o.heure}</span></td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-slate-300">${o.lieu || "Allauch"}</td>
-              <td class="whitespace-nowrap px-3 py-2.5 font-bold text-emerald-300">${o.tempReelle}°C</td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-slate-200">${o.pluieObs} mm</td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-slate-200">${o.ventObs} km/h</td>
-              <td class="px-3 py-2.5 text-slate-200">${o.etatCielSol}</td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-slate-200">${o.couverturePosee}</td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-slate-200">${o.roundballerCouvert}</td>
-              <td class="px-3 py-2.5 text-slate-300">${o.commentaires || "—"}</td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-right">
-                <button type="button" onclick="deleteObservationRow('${o.id}')" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-rose-300 hover:bg-rose-500/20">✕</button>
-              </td>
-            </tr>
-          `).join("");
-        }
-      }
-    }
-
-    function toggleObsForm() {
-      document.getElementById("obsForm")?.classList.toggle("hidden");
-    }
-
-    function addObservationRow(event) {
-      event.preventDefault();
-      const obs = {
-        id: "obs-" + Date.now(),
-        date: document.getElementById("oDate").value,
-        heure: document.getElementById("oHeure").value,
-        lieu: appState.location.nom || "Allauch",
-        tempReelle: parseFloat(document.getElementById("oTemp").value),
-        pluieObs: parseFloat(document.getElementById("oPluie").value),
-        ventObs: parseFloat(document.getElementById("oVent").value),
-        etatCielSol: document.getElementById("oCiel").value.trim(),
-        couverturePosee: document.getElementById("oCouv").value.trim(),
-        roundballerCouvert: document.getElementById("oRound").value,
-        commentaires: document.getElementById("oComment").value.trim()
-      };
-      appState.observations.push(obs);
-      saveState();
-      renderComparisonView();
-      toggleObsForm();
-      showToast(`Observation réelle enregistrée (${obs.date} ${obs.heure} · ${obs.tempReelle}°C).`, "success");
-    }
-
-    function deleteObservationRow(id) {
-      appState.observations = appState.observations.filter(o => o.id !== id);
-      saveState();
-      renderComparisonView();
-      showToast("Observation supprimée.", "warn");
-    }
-
-    // =======================================================================
-    // MODALE D'ÉDITION D'UNE PRÉVISION EXISTANTE
-    // =======================================================================
-    function openEditForecastModal(id) {
-      const f = appState.forecasts.find(item => item.id === id);
-      if (!f) return;
-
-      document.getElementById("efId").value = f.id;
-      document.getElementById("efDate").value = f.date;
-      document.getElementById("efHeure").value = f.heure;
-      document.getElementById("efModele").value = f.modele;
-      document.getElementById("efPeriode").value = f.periode;
-      document.getElementById("efTemp").value = f.temp;
-      document.getElementById("efRessenti").value = f.ressenti;
-      document.getElementById("efVent").value = f.vent;
-      document.getElementById("efRafales").value = f.rafales;
-      document.getElementById("efPluie3h").value = f.pluie3h;
-      document.getElementById("efPluieJour").value = f.pluieJour;
-      document.getElementById("efDureePluie").value = f.dureePluie;
-      document.getElementById("efHumidite").value = f.humidite;
-      document.getElementById("efPression").value = f.pression;
-
-      const modal = document.getElementById("editForecastModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeEditModal() {
-      const modal = document.getElementById("editForecastModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function saveEditedForecast(event) {
-      event.preventDefault();
-      const id = document.getElementById("efId").value;
-      const idx = appState.forecasts.findIndex(item => item.id === id);
-      if (idx === -1) return;
-
-      const updated = {
-        ...appState.forecasts[idx],
-        date: document.getElementById("efDate").value,
-        heure: document.getElementById("efHeure").value,
-        modele: document.getElementById("efModele").value.trim(),
-        periode: document.getElementById("efPeriode").value,
-        temp: parseFloat(document.getElementById("efTemp").value),
-        ressenti: parseFloat(document.getElementById("efRessenti").value),
-        vent: parseFloat(document.getElementById("efVent").value),
-        rafales: parseFloat(document.getElementById("efRafales").value),
-        pluie3h: parseFloat(document.getElementById("efPluie3h").value),
-        pluieJour: parseFloat(document.getElementById("efPluieJour").value),
-        dureePluie: parseFloat(document.getElementById("efDureePluie").value),
-        humidite: parseFloat(document.getElementById("efHumidite").value),
-        pression: parseFloat(document.getElementById("efPression").value)
-      };
-
-      const rec = computeAbaqueRecommendations(updated, appState.horse);
-      updated.recoCheval = rec.recoCheval;
-      updated.recoRoundballer = rec.recoRoundballer;
-
-      appState.forecasts[idx] = updated;
-      saveState();
-      renderForecastsTables();
-      renderComparisonView();
-      renderChloeImmediateAdvice();
-      closeEditModal();
-      showToast(`Prévision du ${updated.date} ${updated.heure} mise à jour.`, "success");
-    }
-
     // =======================================================================
     // EXPORT JSON / CSV & RÉINITIALISATION
     // =======================================================================
@@ -2344,23 +1926,22 @@
     }
 
     function exportForecastsCsv() {
-      const headers = ["Date", "Heure", "Lieu", "Modele", "Temp_C", "Ressenti_C", "Vent_kmh", "Rafales_kmh", "Pluie_3h_mm", "Pluie_jour_mm", "Duree_pluie_h", "Periode", "Humidite_pct", "Pression_hPa", "Reco_Cheval", "Reco_Roundballer"];
+      const headers = ["Date", "Moment", "Pluie", "Temperature", "Vent", "Nuages", "Instabilite"];
       const lines = [
         headers.join(";"),
-        ...appState.forecasts.map(f => [
-          f.date, f.heure, f.lieu, f.modele, f.temp, f.ressenti, f.vent, f.rafales,
-          f.pluie3h, f.pluieJour, f.dureePluie, f.periode, f.humidite, f.pression,
-          `"${f.recoCheval}"`, `"${f.recoRoundballer}"`
+        ...appState.manualForecasts.map(f => [
+          f.date, `"${f.moment}"`, `"${f.pluie}"`, `"${f.temp}"`,
+          `"${f.vent}"`, `"${f.nuages}"`, `"${f.instabilite}"`
         ].join(";"))
       ];
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "previsions-allauch.csv";
+      a.download = "previsions-manuelles-allauch.csv";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Export CSV des prévisions téléchargé.", "success");
+      showToast("Export CSV des prévisions manuelles téléchargé.", "success");
     }
 
     function resetToInitialSeed() {
