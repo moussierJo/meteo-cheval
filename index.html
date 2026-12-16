@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>🐴 Météo Cheval — v0.1 (Chloé & Jordan)</title>
+  <style>
+    :root {
+      --bg-main: #090b10;
+      --bg-card: #121620;
+      --bg-input: #192030;
+      --border: #273044;
+      --text: #eef2f7;
+      --muted: #9aa6bd;
+      --hot: #ff4d4d;
+      --hot-bg: rgba(255, 77, 77, 0.14);
+      --cold: #4da6ff;
+      --cold-bg: rgba(77, 166, 255, 0.14);
+      --ok: #2ecc71;
+      --warn: #f1c40f;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0d1018;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .topbar-row {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .units-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .unit-chip {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 700;
+    }
+
+    .unit-chip.cold {
+      color: var(--cold);
+      border-color: rgba(77, 166, 255, 0.35);
+      background: var(--cold-bg);
+    }
+
+    .unit-chip.hot {
+      color: var(--hot);
+      border-color: rgba(255, 77, 77, 0.35);
+      background: var(--hot-bg);
+    }
+
+    .role-switch {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .role-btn.active {
+      background: #232d42;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .status-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--muted);
+    }
+
+    .status-banner.ok {
+      border-color: rgba(46, 204, 113, 0.45);
+      color: #8ef5b8;
+      background: rgba(46, 204, 113, 0.1);
+    }
+
+    .status-banner.warn {
+      border-color: rgba(241, 196, 15, 0.45);
+      color: #ffe885;
+      background: rgba(241, 196, 15, 0.1);
+    }
+
+    .status-banner.err {
+      border-color: rgba(255, 77, 77, 0.5);
+      color: #ff9999;
+      background: var(--hot-bg);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .legend-pills {
+      display: flex;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-cold {
+      color: var(--cold);
+      background: var(--cold-bg);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(77, 166, 255, 0.35);
+    }
+
+    .pill-hot {
+      color: var(--hot);
+      background: var(--hot-bg);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 77, 77, 0.35);
+    }
+
+    .role-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg-input);
+      border-left: 3px solid var(--cold);
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    body.role-jordan .role-note {
+      border-left-color: var(--hot);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .field-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-box.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-box label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #dbe4f3;
+    }
+
+    .field-box input,
+    .field-box select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #33405c;
+      background: #0e131e;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .field-box input.note-input {
+      font-size: 12px;
+      color: var(--muted);
+      border-style: dashed;
+    }
+
+    .jordan-only {
+      display: none;
+    }
+
+    body.role-jordan .jordan-only {
+      display: flex;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #dc2626);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .summary-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .summary-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .summary-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-val {
+      font-size: 13px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body class="role-chloe">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-title">🐴 Météo Cheval — v0.1</div>
+        <div class="units-bar">
+          <span class="unit-chip cold">❄️ Froid / Dépression (hPa)</span>
+          <span class="unit-chip hot">🔥 Chaleur / Anticyclone (hPa)</span>
+          <span class="unit-chip">💧 mm</span>
+          <span class="unit-chip">💨 km/h</span>
+          <span class="unit-chip">⛰️ m</span>
+        </div>
+      </div>
+      <div class="role-switch" role="tablist" aria-label="Choix du profil">
+        <button id="btnRoleChloe" class="role-btn active" type="button" onclick="setRole('chloe')">🐴 Chloé (Terrain)</button>
+        <button id="btnRoleJordan" class="role-btn" type="button" onclick="setRole('jordan')">📊 Jordan (Analyse)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" class="status-banner">⏳ Initialisation de la v0.1...</div>
+
+    <section class="card">
+      <div class="card-header">
+        <h1 class="card-title">📋 Profil & Équipement du Cheval</h1>
+        <div class="legend-pills">
+          <span class="pill-cold">❄️ Froid / Pluie</span>
+          <span class="pill-hot">🔥 Chaud / Pression</span>
+        </div>
+      </div>
+
+      <div id="roleNote" class="role-note">
+        <strong>Vue Chloé :</strong> renseigne ou ajuste les équipements et le mode de vie du cheval pour préparer les recommandations opérationnelles (couverture, imperméable, roundballer).
+      </div>
+
+      <div id="profilForm" class="field-grid"></div>
+
+      <div class="actions-bar">
+        <button id="btnReload" class="btn btn-secondary" type="button" onclick="chargerProfil()">🔄 Recharger</button>
+        <button id="btnSave" class="btn btn-primary" type="button" onclick="enregistrerProfil()">💾 Enregistrer le profil</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">📌 Aperçu rapide du profil actif</h2>
+      </div>
+      <div id="profilSummary" class="summary-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "REMPLACE_PAR_TON_URL_APPS_SCRIPT_EXEC";
+    const STORAGE_KEY = "meteo_cheval_v01_profil";
+    const ROLE_KEY = "meteo_cheval_v01_role";
+
+    const CHAMPS_CONFIG = [
+      { key: "Propriétaires", label: "👥 Propriétaires", type: "text", placeholder: "Ex. Chloé & Jordan", defaultVal: "Chloé & Jordan", defaultNote: "Responsables du suivi" },
+      { key: "Lieu principal", label: "📍 Lieu principal (⛰️ m)", type: "text", placeholder: "Ex. Allauch", defaultVal: "Allauch", defaultNote: "Référencé dans l'onglet Lieux" },
+      { key: "Nom du cheval", label: "🐎 Nom du cheval", type: "text", placeholder: "Ex. Tonnerre, Éclair...", defaultVal: "", defaultNote: "Identifiant du cheval" },
+      { key: "Mode de vie", label: "🌿 Mode de vie", type: "select", options: ["", "Pré avec abri", "Pré sans abri", "Paddock avec abri", "Paddock sans abri", "Pré / Paddock", "Box", "Box avec abri"], defaultVal: "Pré / Paddock", defaultNote: "Exposition extérieure" },
+      { key: "Tonte", label: "✂️ Tonte", type: "select", options: ["", "Non tondu", "Tonte partielle", "Tondu complet"], defaultVal: "Non tondu", defaultNote: "Sensibilité au froid" },
+      { key: "Couverture 100g disponible", label: "🧥 Couverture 100g disponible", type: "select", options: ["", "Oui", "Non"], defaultVal: "Oui", defaultNote: "Cible -5 °C à 4 °C / pluie < 6 °C" },
+      { key: "Imperméable disponible", label: "🌧️ Imperméable disponible", type: "select", options: ["", "Oui", "Non"], defaultVal: "Oui", defaultNote: "Cible 4 °C à 8 °C / pluie" },
+      { key: "Protection Roundballer", label: "🌾 Protection Roundballer (💧 mm)", type: "select", options: ["", "Bâche", "Filet", "Bâche / Filet", "Abri", "Non"], defaultVal: "Bâche / Filet", defaultNote: "Alerte > 5 mm/j ou > 1 mm/h" }
+    ];
+
+    let profilCourant = {};
+
+    function setBanner(msg, type = "") {
+      const el = document.getElementById("statusBanner");
+      el.textContent = msg;
+      el.className = "status-banner" + (type ? " " + type : "");
+    }
+
+    function setRole(role) {
+      const isJordan = role === "jordan";
+      document.body.className = isJordan ? "role-jordan" : "role-chloe";
+      document.getElementById("btnRoleChloe").classList.toggle("active", !isJordan);
+      document.getElementById("btnRoleJordan").classList.toggle("active", isJordan);
+      localStorage.setItem(ROLE_KEY, isJordan ? "jordan" : "chloe");
+
+      const note = document.getElementById("roleNote");
+      if (isJordan) {
+        note.innerHTML = "<strong>Vue Jordan :</strong> vérifie les champs de référence du cheval, les notes de contexte et la cohérence avec le lieu principal (Allauch) et les unités (mm, km/h, hPa, m).";
+      } else {
+        note.innerHTML = "<strong>Vue Chloé :</strong> renseigne ou ajuste les équipements et le mode de vie du cheval pour préparer les recommandations opérationnelles (couverture, imperméable, roundballer).";
+      }
+    }
+
+    function profilParDefaut() {
+      const obj = {};
+      CHAMPS_CONFIG.forEach(cfg => {
+        obj[cfg.key] = { valeur: cfg.defaultVal, notes: cfg.defaultNote };
+      });
+      return obj;
+    }
+
+    function normaliserProfil(dataProfil) {
+      const base = profilParDefaut();
+      if (!dataProfil || typeof dataProfil !== "object") return base;
+      CHAMPS_CONFIG.forEach(cfg => {
+        const entry = dataProfil[cfg.key];
+        if (entry && typeof entry === "object") {
+          base[cfg.key] = {
+            valeur: entry.valeur !== undefined && entry.valeur !== null ? String(entry.valeur) : base[cfg.key].valeur,
+            notes: entry.notes !== undefined && entry.notes !== null ? String(entry.notes) : base[cfg.key].notes
+          };
+        } else if (entry !== undefined && entry !== null) {
+          base[cfg.key].valeur = String(entry);
+        }
+      });
+      return base;
+    }
+
+    function renderFormulaire() {
+      const form = document.getElementById("profilForm");
+      form.innerHTML = "";
+
+      CHAMPS_CONFIG.forEach(cfg => {
+        const item = profilCourant[cfg.key] || { valeur: "", notes: "" };
+        const box = document.createElement("div");
+        box.className = "field-box";
+
+        const lbl = document.createElement("label");
+        lbl.textContent = cfg.label;
+        box.appendChild(lbl);
+
+        let inputEl;
+        if (cfg.type === "select") {
+          inputEl = document.createElement("select");
+          cfg.options.forEach(opt => {
+            const option = document.createElement("option");
+            option.value = opt;
+            option.textContent = opt === "" ? "-- Non précisé --" : opt;
+            if (String(item.valeur) === opt) option.selected = true;
+            inputEl.appendChild(option);
+          });
+        } else {
+          inputEl = document.createElement("input");
+          inputEl.type = "text";
+          inputEl.placeholder = cfg.placeholder;
+          inputEl.value = item.valeur || "";
+        }
+        inputEl.dataset.key = cfg.key;
+        inputEl.dataset.role = "valeur";
+        inputEl.addEventListener("input", syncDepuisFormulaire);
+        inputEl.addEventListener("change", syncDepuisFormulaire);
+        box.appendChild(inputEl);
+
+        const noteBox = document.createElement("div");
+        noteBox.className = "jordan-only";
+        noteBox.style.flexDirection = "column";
+        noteBox.style.gap = "4px";
+
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.className = "note-input";
+        noteInput.placeholder = "Notes / Précisions (colonne D)";
+        noteInput.value = item.notes || "";
+        noteInput.dataset.key = cfg.key;
+        noteInput.dataset.role = "notes";
+        noteInput.addEventListener("input", syncDepuisFormulaire);
+
+        noteBox.appendChild(noteInput);
+        box.appendChild(noteBox);
+
+        form.appendChild(box);
+      });
+
+      renderResume();
+    }
+
+    function syncDepuisFormulaire() {
+      document.querySelectorAll("#profilForm [data-key]").forEach(el => {
+        const key = el.dataset.key;
+        const role = el.dataset.role;
+        if (!profilCourant[key]) profilCourant[key] = { valeur: "", notes: "" };
+        profilCourant[key][role] = el.value;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profilCourant));
+      renderResume();
+    }
+
+    function renderResume() {
+      const summary = document.getElementById("profilSummary");
+      summary.innerHTML = "";
+      CHAMPS_CONFIG.forEach(cfg => {
+        const val = (profilCourant[cfg.key] && profilCourant[cfg.key].valeur) ? profilCourant[cfg.key].valeur : "—";
+        const card = document.createElement("div");
+        card.className = "summary-item";
+        card.innerHTML =
+          '<div class="summary-label">' + cfg.label + '</div>' +
+          '<div class="summary-val">' + escapeHtml(val) + '</div>';
+        summary.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
+
+    async function chargerProfil() {
+      syncDepuisFormulaire();
+      const savedRole = localStorage.getItem(ROLE_KEY);
+      if (savedRole) setRole(savedRole);
+
+      const localSaved = localStorage.getItem(STORAGE_KEY);
+      if (localSaved) {
+        try {
+          profilCourant = normaliserProfil(JSON.parse(localSaved));
+          renderFormulaire();
+        } catch (_) {}
+      } else {
+        profilCourant = profilParDefaut();
+        renderFormulaire();
+      }
+
+      if (!API_URL || API_URL.indexOf("REMPLACE_PAR_TON_URL") === 0) {
+        setBanner("ℹ️ Mode brouillon local actif : renseigne API_URL dans index.html pour synchroniser avec Google Sheets.", "warn");
+        return;
+      }
+
+      setBanner("⏳ Synchronisation avec Google Sheets...", "");
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        if (data.profilCheval) {
+          profilCourant = normaliserProfil(data.profilCheval);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(profilCourant));
+          renderFormulaire();
+        }
+        setBanner("✅ Profil synchronisé avec Google Sheets (mm, km/h, hPa, m).", "ok");
+      } catch (err) {
+        setBanner("⚠️ Lecture Google Sheets impossible (" + err.message + ") — données locales conservées.", "warn");
+      }
+    }
+
+    async function enregistrerProfil() {
+      syncDepuisFormulaire();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profilCourant));
+
+      if (!API_URL || API_URL.indexOf("REMPLACE_PAR_TON_URL") === 0) {
+        setBanner("💾 Profil enregistré en local (ajoute l'URL /exec Apps Script pour écrire dans Google Sheets).", "ok");
+        return;
+      }
+
+      const btnSave = document.getElementById("btnSave");
+      btnSave.disabled = true;
+      setBanner("⏳ Enregistrement dans l'onglet Profil Cheval...", "");
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateProfilCheval",
+            profil: profilCourant
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        if (data.profilCheval) {
+          profilCourant = normaliserProfil(data.profilCheval);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(profilCourant));
+          renderFormulaire();
+        }
+        setBanner("✅ Profil cheval enregistré dans Google Sheets !", "ok");
+      } catch (err) {
+        setBanner("❌ Erreur d'enregistrement : " + err.message, "err");
+      } finally {
+        btnSave.disabled = false;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedRole = localStorage.getItem(ROLE_KEY);
+      if (savedRole) setRole(savedRole);
+      chargerProfil();
+    });
+  </script>
+</body>
+</html>
