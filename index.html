@@ -531,10 +531,10 @@
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     async function chargerProfil() {
@@ -553,11 +553,11 @@
         renderFormulaire();
       }
 
-      if (!API_URL || API_URL.indexOf("https://script.google.com/macros/s/AKfycbzPB9t1YrPfN_JWhbWUTlodelBB7WxmYGJrUmw65Rca9mQM3usyT07kKDV2YE7LNxhx3A/exec") === 0) {
-        setBanner("ℹ️ Mode brouillon local actif : renseigne API_URL dans index.html pour synchroniser avec Google Sheets.", "warn");
+      if (!API_URL || API_URL.indexOf("https://script.google.com/") !== 0) {
+        setBanner("ℹ️ Mode brouillon local actif : renseigne une URL /exec Apps Script valide dans API_URL pour synchroniser avec Google Sheets.", "warn");
         return;
       }
-
+      
       setBanner("⏳ Synchronisation avec Google Sheets...", "");
       try {
         const res = await fetch(API_URL);
@@ -578,8 +578,8 @@
       syncDepuisFormulaire();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(profilCourant));
 
-      if (!API_URL || API_URL.indexOf("https://script.google.com/macros/s/AKfycbzPB9t1YrPfN_JWhbWUTlodelBB7WxmYGJrUmw65Rca9mQM3usyT07kKDV2YE7LNxhx3A/exec") === 0) {
-        setBanner("💾 Profil enregistré en local (ajoute l'URL /exec Apps Script pour écrire dans Google Sheets).", "ok");
+      if (!API_URL || API_URL.indexOf("https://script.google.com/") !== 0) {
+        setBanner("ℹ️ Mode brouillon local actif : renseigne une URL /exec Apps Script valide dans API_URL pour synchroniser avec Google Sheets.", "warn");
         return;
       }
 
