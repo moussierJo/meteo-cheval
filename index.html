@@ -383,7 +383,7 @@
   </main>
 
   <script>
-    const API_URL = "REMPLACE_PAR_TON_URL_APPS_SCRIPT_EXEC";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzPB9t1YrPfN_JWhbWUTlodelBB7WxmYGJrUmw65Rca9mQM3usyT07kKDV2YE7LNxhx3A/exec";
     const STORAGE_KEY = "meteo_cheval_v01_profil";
     const ROLE_KEY = "meteo_cheval_v01_role";
 
@@ -553,7 +553,7 @@
         renderFormulaire();
       }
 
-      if (!API_URL || API_URL.indexOf("REMPLACE_PAR_TON_URL") === 0) {
+      if (!API_URL || API_URL.indexOf("https://script.google.com/macros/s/AKfycbzPB9t1YrPfN_JWhbWUTlodelBB7WxmYGJrUmw65Rca9mQM3usyT07kKDV2YE7LNxhx3A/exec") === 0) {
         setBanner("ℹ️ Mode brouillon local actif : renseigne API_URL dans index.html pour synchroniser avec Google Sheets.", "warn");
         return;
       }
@@ -578,7 +578,7 @@
       syncDepuisFormulaire();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(profilCourant));
 
-      if (!API_URL || API_URL.indexOf("REMPLACE_PAR_TON_URL") === 0) {
+      if (!API_URL || API_URL.indexOf("https://script.google.com/macros/s/AKfycbzPB9t1YrPfN_JWhbWUTlodelBB7WxmYGJrUmw65Rca9mQM3usyT07kKDV2YE7LNxhx3A/exec") === 0) {
         setBanner("💾 Profil enregistré en local (ajoute l'URL /exec Apps Script pour écrire dans Google Sheets).", "ok");
         return;
       }
