@@ -157,7 +157,7 @@ jobs:
             for (let i = 0; i < h.time.length; i++) {
               const dt = new Date(h.time[i]);
               const t = dt.getTime();
-              if (Number.isNaN(t) || t < nowMs - 3 * 3600e3 || t > nowMs + 36 * 3600e3) continue;
+              const currentBucketStartMs = Math.floor(nowMs / (3 * 3600e3)) * (3 * 3600e3); if (Number.isNaN(t) || t < currentBucketStartMs || t > nowMs + 36 * 3600e3) continue;
               const bHour = Math.floor(dt.getHours() / 3) * 3;
               const dateStr = h.time[i].slice(0, 10);
               const heureStr = `${String(bHour).padStart(2, '0')}:00`;
