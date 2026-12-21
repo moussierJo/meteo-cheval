@@ -1,0 +1,106 @@
+name: Update Meteo JSON
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch Open-Meteo & build data/meteo.json
+        env:
+          LAT: '48.8566'
+          LON: '2.3522'
+          LIEU_NOM: 'Écurie principale'
+        run: |
+          node - <<'EOF'
+          import fs from 'node:fs';
+
+          const lat = process.env.LAT;
+          const lon = process.env.LON;
+          const nom = process.env.LIEU_NOM;
+          const url = `https://api.open-meteo.com/v1/meteofrance?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover&minutely_15=temperature_2m,precipitation,wind_speed_80m,wind_gusts_10m&wind_speed_unit=kmh&timezone=Europe%2FParis`;
+
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+
+          const weekdays = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+          const cardFromDeg = (deg) => {
+            if (typeof deg !== 'number' || Number.isNaN(deg)) return '';
+            const dirs = ['N','NE','E','SE','S','SO','O','NO'];
+            return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+          };
+          const emote = (p, c) => (p > 0 ? (c > 60 ? '🌧️' : '🌦️') : (c >= 75 ? '☁️' : c >= 30 ? '⛅' : '☀️'));
+
+          const now = Date.now();
+          const buckets = new Map();
+          const h = json.hourly;
+          for (let i = 0; i < h.time.length; i++) {
+            const t = new Date(h.time[i]).getTime();
+            if (t < now - 3 * 3600e3 || t > now + 36 * 3600e3) continue;
+            const d = new Date(t);
+            const hour = Math.floor(d.getHours() / 3) * 3;
+            const key = `${h.time[i].slice(0, 10)}T${String(hour).padStart(2, '0')}:00`;
+            if (!buckets.has(key)) buckets.set(key, { iso: key, date: h.time[i].slice(0, 10), heure: `${String(hour).padStart(2, '0')}:00`, weekday: weekdays[d.getDay()], precip: 0, wind: [], gusts: [], dir: [], cloud: [], temp: [] });
+            const b = buckets.get(key);
+            b.precip += Number(h.precipitation?.[i] || 0);
+            if (h.wind_speed_10m?.[i] != null) b.wind.push(h.wind_speed_10m[i]);
+            if (h.wind_gusts_10m?.[i] != null) b.gusts.push(h.wind_gusts_10m[i]);
+            if (h.wind_direction_10m?.[i] != null) b.dir.push(h.wind_direction_10m[i]);
+            if (h.cloud_cover?.[i] != null) b.cloud.push(h.cloud_cover[i]);
+            if (h.temperature_2m?.[i] != null) b.temp.push(h.temperature_2m[i]);
+          }
+          const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+          const slots3h = [...buckets.values()].map((b) => {
+            const dirDeg = Math.round(avg(b.dir));
+            const cloud = avg(b.cloud);
+            return {
+              iso: b.iso, date: b.date, heure: b.heure, weekday: b.weekday,
+              precip: Math.round(b.precip * 10) / 10,
+              wind: avg(b.wind), gusts: Math.max(0, ...b.gusts),
+              dirDeg, dirCard: cardFromDeg(dirDeg),
+              cloud, temp: avg(b.temp), emote: emote(b.precip, cloud)
+            };
+          });
+
+          const m = json.minutely_15 || { time: [] };
+          const slots15m = [];
+          for (let i = 0; i < m.time.length && slots15m.length < 8; i++) {
+            if (new Date(m.time[i]).getTime() < now - 15 * 60e3) continue;
+            slots15m.push({
+              iso: m.time[i], heure: m.time[i].slice(11, 16),
+              precip: Number(m.precipitation?.[i] || 0),
+              wind: Number(m.wind_speed_80m?.[i] || 0),
+              gusts: Number(m.wind_gusts_10m?.[i] || 0),
+              temp: Number(m.temperature_2m?.[i] || 0)
+            });
+          }
+
+          const maxPrecip12h = Math.max(0, ...slots3h.slice(0, 4).map((s) => s.precip));
+          const action = maxPrecip12h >= 5
+            ? { modeLabel: 'Pluie soutenue', roundballerLabel: 'Couvrir le round baller', horse: 'Abri / surveillance', rigoleActive: true, maxPrecip12h }
+            : { modeLabel: 'Conditions normales', roundballerLabel: 'Découvrir le round baller', horse: 'Rien à faire', rigoleActive: false, maxPrecip12h };
+
+          fs.mkdirSync('data', { recursive: true });
+          fs.writeFileSync('data/meteo.json', JSON.stringify({
+            updatedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            lieu: { nom, lat: Number(lat), lon: Number(lon) },
+            action, slots3h, slots15m
+          }, null, 2));
+          EOF
+      - name: Commit & push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/meteo.json
+          git diff --staged --quiet || (git commit -m "chore: update data/meteo.json" && git push)
