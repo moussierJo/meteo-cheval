@@ -2,7 +2,7 @@
   "offline": false,
   "defaultLieu": "Écurie principale",
   "lieux": [
-    { "nom": "Écurie principale", "lat": 48.8566, "lon": 2.3522 }
+    { "nom": "Allauch", "lat": 43.3557, "lon": 5.51962 }
   ],
   "iconRules": [
     { "pMin": 0, "pMax": 0, "cMin": 0, "cMax": 29, "emote": "☀️" },
