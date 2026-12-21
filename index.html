@@ -1,4 +1,134 @@
-<!DOCTYPE html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vue Chloé — Météo Écurie</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --navy: #1e3a5f; --accent: #2563eb; --ok: #0f766e; --warn: #b45309; --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    .app { max-width: 460px; margin: 0 auto; padding: 12px; display: grid; gap: 10px; }
+    .header { background: var(--navy); color: #fff; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--ok); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    select { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 600; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .card-title { background: #e2e8f0; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+    .row { display: grid; grid-template-columns: 64px 1.2fr 74px 1.2fr; gap: 6px; padding: 9px 10px; border-top: 1px solid #e2e8f0; align-items: center; font-size: 13px; }
+    .row.active { background: #eff6ff; border-left: 3px solid var(--accent); }
+    .center { text-align: center; }
+    .bold { font-weight: 700; }
+    .muted { color: var(--muted); font-size: 11px; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+    .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; text-align: center; }
+    .kpi .val { font-size: 15px; font-weight: 800; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <div id="lieuTitle" style="font-weight:800;font-size:16px">🐴 Chargement…</div>
+        <div id="updatedAt" style="font-size:11px;opacity:.85"></div>
+      </div>
+      <span id="statusBadge" class="badge">Live</span>
+    </header>
+
+    <section class="controls">
+      <select id="daySelect" aria-label="Jour"></select>
+      <select id="viewSelect" aria-label="Vue">
+        <option value="3h">Créneaux 3h</option>
+        <option value="15m">Prochains 15 min</option>
+      </select>
+    </section>
+
+    <section class="card">
+      <div class="card-title" id="modeTitle">Consignes écurie</div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="muted">ROUND BALLER</div><div class="val" id="kpiRound">-</div></div>
+        <div class="kpi"><div class="muted">CHEVAL</div><div class="val" id="kpiHorse">-</div></div>
+        <div class="kpi"><div class="muted">RIGOLE</div><div class="val" id="kpiRigole">-</div></div>
+        <div class="kpi"><div class="muted">PLUIE MAX 12H</div><div class="val" id="kpiRain">-</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title" id="listTitle">Prévisions</div>
+      <div id="rows"></div>
+    </section>
+  </main>
+
+  <script>
+    const ARROWS = {
+      N:'↓',NNE:'↙',NE:'↙',ENE:'↙',E:'←',ESE:'↖',SE:'↖',SSE:'↖',
+      S:'↑',SSO:'↗',SO:'↗',SW:'↗',OSO:'↗',O:'→',W:'→',ONO:'↘',NO:'↘',NW:'↘',NNO:'↘'
+    };
+
+    let payload = null;
+    const daySelect = document.getElementById('daySelect');
+    const viewSelect = document.getElementById('viewSelect');
+
+    function render() {
+      if (!payload) return;
+      document.getElementById('lieuTitle').textContent = `🐴 ${payload.lieu.nom}`;
+      document.getElementById('updatedAt').textContent = `Maj : ${payload.updatedAt}`;
+      document.getElementById('modeTitle').textContent = `🚨 ${payload.action.modeLabel}`;
+      document.getElementById('kpiRound').textContent = payload.action.roundballerLabel;
+      document.getElementById('kpiHorse').textContent = payload.action.horse;
+      document.getElementById('kpiRigole').textContent = payload.action.rigoleActive ? 'ACTIVER' : 'Désactivée';
+      document.getElementById('kpiRain').textContent = `${payload.action.maxPrecip12h} mm`;
+
+      const rowsEl = document.getElementById('rows');
+      rowsEl.innerHTML = '';
+
+      if (viewSelect.value === '15m') {
+        document.getElementById('listTitle').textContent = '⚡ 8 prochains créneaux (15 min)';
+        (payload.slots15m || []).slice(0, 8).forEach((s, i) => {
+          const div = document.createElement('div');
+          div.className = `row ${i === 0 ? 'active' : ''}`;
+          div.innerHTML = `
+            <div class="bold">${s.heure}</div>
+            <div class="center">💧 ${Number(s.precip || 0).toFixed(1)} mm</div>
+            <div class="center">${Number(s.temp ?? 0).toFixed(1)}°C</div>
+            <div class="center">💨 ${Math.round(s.wind || 0)} km/h</div>`;
+          rowsEl.appendChild(div);
+        });
+        return;
+      }
+
+      const selectedDay = daySelect.value;
+      document.getElementById('listTitle').textContent = `🕒 Créneaux (3h) · ${selectedDay}`;
+      const filtered = (payload.slots3h || []).filter((s) => s.weekday === selectedDay);
+      (filtered.length ? filtered : (payload.slots3h || []).slice(0, 8)).forEach((s, i) => {
+        const arrow = ARROWS[s.dirCard] || '';
+        const div = document.createElement('div');
+        div.className = `row ${i === 0 ? 'active' : ''}`;
+        div.innerHTML = `
+          <div><div class="bold">${s.heure}</div><div class="muted">${s.weekday.slice(0,3)}</div></div>
+          <div class="center">${s.emote} ${s.precip > 0 ? s.precip.toFixed(1)+'mm · ' : ''}${Math.round(s.cloud)}%</div>
+          <div class="center bold">${Number(s.temp).toFixed(1)}°C</div>
+          <div class="center">💨 ${Math.round(s.wind)} ${arrow}</div>`;
+        rowsEl.appendChild(div);
+      });
+    }
+
+    async function init() {
+      const res = await fetch('./data/meteo.json', { cache: 'no-store' });
+      payload = await res.json();
+      const days = [...new Set((payload.slots3h || []).map((s) => s.weekday))];
+      daySelect.innerHTML = days.map((d) => `<option value="${d}">${d}</option>`).join('');
+      daySelect.addEventListener('change', render);
+      viewSelect.addEventListener('change', render);
+      render();
+    }
+    init();
+  </script>
+</body>
+</html><!DOCTYPE html>
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
