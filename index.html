@@ -75,16 +75,21 @@
     const tempColor = (t) => Number(t) < 10 ? '#2563eb' : (Number(t) > 25 ? '#dc2626' : '#000');
     const windColor = (d) => { const s = String(d||'').toUpperCase(); return s.startsWith('N')?'#1d4ed8':s.startsWith('S')?'#dc2626':s.startsWith('E')?'#ea580c':(s.startsWith('O')||s.startsWith('W'))?'#15803d':'#111827'; };
 
-    let rootData = null, current = null;
+    let rootData = null, byLieuMap = null, current = null;
     const locSelect = document.getElementById('locSelect');
     const daySelect = document.getElementById('daySelect');
 
-    function renderLieu() {
+    function renderLieu(preserveDay = false) {
+      if (!current) return;
       const slots = current.slots3h || [];
       const days = [...new Set(slots.map((s) => s.weekday).filter(Boolean))];
+      const prevDay = preserveDay ? daySelect.value : '';
       daySelect.innerHTML = days.map((d) => `<option value="${d}">${d}</option>`).join('');
+      if (prevDay && days.includes(prevDay)) daySelect.value = prevDay;
       const selectedDay = daySelect.value || days[0] || '';
-      document.getElementById('topLieu').textContent = `🐴 ${current.lieu.nom}`;
+
+      const lieuNom = current.lieu?.nom || 'Non défini';
+      document.getElementById('topLieu').textContent = `🐴 ${lieuNom}`;
       document.getElementById('sec3hTitle').textContent =
         selectedDay === days[0] ? `🕒 Créneaux (3h) · ${selectedDay} + lendemain` : `🕒 Créneaux (3h) · ${selectedDay}`;
 
@@ -106,8 +111,8 @@
         row.className = `grid-row ${i === 0 ? 'active' : ''}`;
         row.innerHTML = `
           <div class="cell heure">${i === 0 ? '▶ ' : ''}${s.heure || '-'}</div>
-          <div class="cell">${s.emote}${rain > 0 ? ` ${rain.toFixed(1).replace('.', ',')}mm` : ''} · ${s.cloud === '' ? '-' : `${Math.round(s.cloud)}%`}</div>
-          <div class="cell"><div style="font-weight:700;color:${tempColor(s.temp)}">${Number(s.temp).toFixed(1)}°C</div>${s.feelsLike !== '' ? `<div class="sub">Ressenti ${Number(s.feelsLike).toFixed(1)}°C</div>` : ''}</div>
+          <div class="cell">${s.emote || '☁️'}${rain > 0 ? ` ${rain.toFixed(1).replace('.', ',')}mm` : ''} · ${s.cloud === '' || s.cloud == null ? '-' : `${Math.round(s.cloud)}%`}</div>
+          <div class="cell"><div style="font-weight:700;color:${tempColor(s.temp)}">${Number(s.temp).toFixed(1)}°C</div>${s.feelsLike !== '' && s.feelsLike != null ? `<div class="sub">Ressenti ${Number(s.feelsLike).toFixed(1)}°C</div>` : ''}</div>
           <div class="cell"><div style="font-weight:700;color:${windColor(s.dirCard)}">💨 ${Math.round(Number(s.wind||0))} km/h ${ARROWS[s.dirCard]||''}</div><div class="sub">Raf. ${Math.round(Number(s.gusts||0))} km/h</div></div>`;
         t3h.appendChild(row);
       });
@@ -129,11 +134,13 @@
       const act = current.action || {};
       const trig = act.matchCount ? ` (${act.firstTriggerHeure})` : '';
       document.getElementById('modeHead').textContent = `🚨 ${act.modeLabel || 'Conditions normales'}${trig}`;
+      const isCouvrir = act.roundballerState === 'COUVRIR' || act.roundballer === 'COUVRIR';
       document.getElementById('roundVal').textContent =
-        act.roundballerState === 'COUVRIR' ? '🛡️ Couvrir le round baller' : '☀️ Découvrir le round baller';
+        isCouvrir ? '🛡️ Couvrir le round baller' : '☀️ Découvrir le round baller';
       const horseEl = document.getElementById('horseVal');
-      horseEl.textContent = act.horse || 'Rien à faire';
-      horseEl.className = `mode-horse ${(act.horse||'Rien à faire') === 'Rien à faire' ? 'ras' : 'alert'}`;
+      const horseTxt = act.horse || 'Rien à faire';
+      horseEl.textContent = horseTxt;
+      horseEl.className = `mode-horse ${horseTxt === 'Rien à faire' ? 'ras' : 'alert'}`;
       const rigoleEl = document.getElementById('rigoleVal');
       rigoleEl.className = `mode-rigole ${act.rigoleActive ? 'on' : 'off'}`;
       rigoleEl.textContent = '🚿 Rigole';
@@ -141,20 +148,49 @@
 
     async function init() {
       const res = await fetch('./data/meteo.json', { cache: 'no-store' });
+      if (!res.ok) {
+        document.getElementById('topLieu').textContent = `⚠️ data/meteo.json (HTTP ${res.status})`;
+        return;
+      }
+
       rootData = await res.json();
-      const lieux = Object.keys(rootData.byLieu || {});
+
+      let byLieu = rootData && typeof rootData.byLieu === 'object' ? rootData.byLieu : null;
+      if (!byLieu && rootData && rootData.lieu && rootData.lieu.nom) {
+        byLieu = {
+          [rootData.lieu.nom]: {
+            lieu: rootData.lieu,
+            slots3h: rootData.slots3h || [],
+            slots15m: rootData.slots15m || [],
+            action: rootData.action || {}
+          }
+        };
+      }
+
+      byLieuMap = byLieu || {};
+      const lieux = Object.keys(byLieuMap);
+      if (!lieux.length) {
+        document.getElementById('topLieu').textContent = '⚠️ JSON invalide (aucun lieu)';
+        console.error('Contenu data/meteo.json inattendu :', rootData);
+        return;
+      }
+
+      const defaultNom = (rootData.defaultLieu && byLieuMap[rootData.defaultLieu]) ? rootData.defaultLieu : lieux[0];
       locSelect.innerHTML = lieux.map((n) => `<option value="${n}">${n}</option>`).join('');
-      locSelect.value = rootData.defaultLieu || lieux[0] || '';
-      current = rootData.byLieu[locSelect.value];
+      locSelect.value = defaultNom;
+      current = byLieuMap[defaultNom];
 
       const pill = document.getElementById('statusPill');
       pill.textContent = rootData.offline ? 'Offline' : 'Online';
       pill.className = `status-pill ${rootData.offline ? 'offline' : ''}`;
 
-      locSelect.addEventListener('change', () => { current = rootData.byLieu[locSelect.value]; renderLieu(); });
-      daySelect.addEventListener('change', renderLieu);
+      locSelect.addEventListener('change', () => {
+        current = byLieuMap[locSelect.value];
+        renderLieu(false);
+      });
+      daySelect.addEventListener('change', () => renderLieu(true));
       document.getElementById('footerNote').textContent = `Mise à jour : ${rootData.updatedAt || '-'}`;
-      renderLieu();
+      renderLieu(false);
     }
     init();
   </script>
