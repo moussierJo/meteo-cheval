@@ -1,0 +1,85 @@
+{
+  "offline": false,
+  "defaultLieu": "Écurie principale",
+  "lieux": [
+    { "nom": "Écurie principale", "lat": 48.8566, "lon": 2.3522 }
+  ],
+  "iconRules": [
+    { "pMin": 0, "pMax": 0, "cMin": 0, "cMax": 29, "emote": "☀️" },
+    { "pMin": 0, "pMax": 0, "cMin": 30, "cMax": 74, "emote": "⛅" },
+    { "pMin": 0, "pMax": 0, "cMin": 75, "cMax": 100, "emote": "☁️" },
+    { "pMin": 0.1, "pMax": 999, "cMin": 0, "cMax": 60, "emote": "🌦️" },
+    { "pMin": 0.1, "pMax": 999, "cMin": 61, "cMax": 100, "emote": "🌧️" }
+  ],
+  "scenarios": [
+    {
+      "actif": true,
+      "id": "PLUIE_FORT",
+      "label": "Pluie soutenue",
+      "prio": 1,
+      "cumulable": "NON",
+      "precipExpr": ">= 2",
+      "tempExpr": "sans importance",
+      "windExpr": "sans importance",
+      "gustsExpr": "sans importance",
+      "dirExpr": "sans importance",
+      "cloudExpr": "sans importance"
+    },
+    {
+      "actif": true,
+      "id": "VENT_FORT",
+      "label": "Rafales élevées",
+      "prio": 2,
+      "cumulable": "NON",
+      "precipExpr": "sans importance",
+      "tempExpr": "sans importance",
+      "windExpr": "sans importance",
+      "gustsExpr": ">= 55",
+      "dirExpr": "sans importance",
+      "cloudExpr": "sans importance"
+    },
+    {
+      "actif": true,
+      "id": "FROID",
+      "label": "Froid marqué",
+      "prio": 3,
+      "cumulable": "NON",
+      "precipExpr": "sans importance",
+      "tempExpr": "< 2",
+      "windExpr": "sans importance",
+      "gustsExpr": "sans importance",
+      "dirExpr": "sans importance",
+      "cloudExpr": "sans importance"
+    }
+  ],
+  "actionsByMode": {
+    "DEFAULT": {
+      "roundballer": "DECOUVRIR",
+      "rigole": "DESACTIVER",
+      "chevalAction": "RAS",
+      "emoji": "",
+      "consigne": "Rien à faire"
+    },
+    "PLUIE_FORT": {
+      "roundballer": "COUVRIR",
+      "rigole": "ACTIVER",
+      "chevalAction": "Abri / surveillance",
+      "emoji": "🚨",
+      "consigne": "Abri / surveillance"
+    },
+    "VENT_FORT": {
+      "roundballer": "COUVRIR",
+      "rigole": "IGNORER",
+      "chevalAction": "Sécuriser paddocks",
+      "emoji": "💨",
+      "consigne": "Sécuriser paddocks"
+    },
+    "FROID": {
+      "roundballer": "COUVRIR",
+      "rigole": "IGNORER",
+      "chevalAction": "Couverture / eau",
+      "emoji": "🥶",
+      "consigne": "Couverture / eau"
+    }
+  }
+}
