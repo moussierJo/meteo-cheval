@@ -1,0 +1,279 @@
+{
+  "updatedAt": "2026-12-21 13:27",
+  "lieu": {
+    "nom": "Écurie principale",
+    "lat": 48.8566,
+    "lon": 2.3522
+  },
+  "action": {
+    "modeLabel": "Conditions normales",
+    "roundballerLabel": "Découvrir le round baller",
+    "horse": "Rien à faire",
+    "rigoleActive": false,
+    "maxPrecip12h": 1
+  },
+  "slots3h": [
+    {
+      "iso": "2026-12-21T09:00",
+      "date": "2026-12-21",
+      "heure": "09:00",
+      "weekday": "lundi",
+      "precip": 0,
+      "wind": 10.1,
+      "gusts": 18.7,
+      "dirDeg": 268,
+      "dirCard": "O",
+      "cloud": 35,
+      "temp": 8.6,
+      "emote": "⛅"
+    },
+    {
+      "iso": "2026-12-21T12:00",
+      "date": "2026-12-21",
+      "heure": "12:00",
+      "weekday": "lundi",
+      "precip": 0,
+      "wind": 11.733333333333334,
+      "gusts": 25.9,
+      "dirDeg": 243,
+      "dirCard": "SO",
+      "cloud": 90,
+      "temp": 9.499999999999998,
+      "emote": "☁️"
+    },
+    {
+      "iso": "2026-12-21T15:00",
+      "date": "2026-12-21",
+      "heure": "15:00",
+      "weekday": "lundi",
+      "precip": 0,
+      "wind": 13.566666666666668,
+      "gusts": 31.2,
+      "dirDeg": 211,
+      "dirCard": "SO",
+      "cloud": 100,
+      "temp": 9.333333333333334,
+      "emote": "☁️"
+    },
+    {
+      "iso": "2026-12-21T18:00",
+      "date": "2026-12-21",
+      "heure": "18:00",
+      "weekday": "lundi",
+      "precip": 1,
+      "wind": 16.099999999999998,
+      "gusts": 34.9,
+      "dirDeg": 189,
+      "dirCard": "S",
+      "cloud": 100,
+      "temp": 8.3,
+      "emote": "🌧️"
+    },
+    {
+      "iso": "2026-12-21T21:00",
+      "date": "2026-12-21",
+      "heure": "21:00",
+      "weekday": "lundi",
+      "precip": 3.2,
+      "wind": 16.3,
+      "gusts": 38.9,
+      "dirDeg": 172,
+      "dirCard": "S",
+      "cloud": 100,
+      "temp": 7.733333333333333,
+      "emote": "🌧️"
+    },
+    {
+      "iso": "2026-12-22T00:00",
+      "date": "2026-12-22",
+      "heure": "00:00",
+      "weekday": "mardi",
+      "precip": 3.8,
+      "wind": 9.700000000000001,
+      "gusts": 28.4,
+      "dirDeg": 186,
+      "dirCard": "S",
+      "cloud": 100,
+      "temp": 8.033333333333333,
+      "emote": "🌧️"
+    },
+    {
+      "iso": "2026-12-22T03:00",
+      "date": "2026-12-22",
+      "heure": "03:00",
+      "weekday": "mardi",
+      "precip": 0.6,
+      "wind": 9.766666666666666,
+      "gusts": 31.7,
+      "dirDeg": 265,
+      "dirCard": "O",
+      "cloud": 100,
+      "temp": 8.633333333333335,
+      "emote": "🌧️"
+    },
+    {
+      "iso": "2026-12-22T06:00",
+      "date": "2026-12-22",
+      "heure": "06:00",
+      "weekday": "mardi",
+      "precip": 0,
+      "wind": 15.633333333333335,
+      "gusts": 34.9,
+      "dirDeg": 315,
+      "dirCard": "NO",
+      "cloud": 100,
+      "temp": 8.533333333333333,
+      "emote": "☁️"
+    },
+    {
+      "iso": "2026-12-22T09:00",
+      "date": "2026-12-22",
+      "heure": "09:00",
+      "weekday": "mardi",
+      "precip": 0,
+      "wind": 17.2,
+      "gusts": 38.9,
+      "dirDeg": 314,
+      "dirCard": "NO",
+      "cloud": 22.666666666666668,
+      "temp": 8.233333333333334,
+      "emote": "☀️"
+    },
+    {
+      "iso": "2026-12-22T12:00",
+      "date": "2026-12-22",
+      "heure": "12:00",
+      "weekday": "mardi",
+      "precip": 0,
+      "wind": 16.466666666666665,
+      "gusts": 38.5,
+      "dirDeg": 316,
+      "dirCard": "NO",
+      "cloud": 66.66666666666667,
+      "temp": 9.333333333333334,
+      "emote": "⛅"
+    },
+    {
+      "iso": "2026-12-22T15:00",
+      "date": "2026-12-22",
+      "heure": "15:00",
+      "weekday": "mardi",
+      "precip": 0,
+      "wind": 14.6,
+      "gusts": 33.1,
+      "dirDeg": 317,
+      "dirCard": "NO",
+      "cloud": 63.666666666666664,
+      "temp": 9.799999999999999,
+      "emote": "⛅"
+    },
+    {
+      "iso": "2026-12-22T18:00",
+      "date": "2026-12-22",
+      "heure": "18:00",
+      "weekday": "mardi",
+      "precip": 0,
+      "wind": 10.333333333333334,
+      "gusts": 27.4,
+      "dirDeg": 310,
+      "dirCard": "NO",
+      "cloud": 25.333333333333332,
+      "temp": 8.5,
+      "emote": "☀️"
+    },
+    {
+      "iso": "2026-12-22T21:00",
+      "date": "2026-12-22",
+      "heure": "21:00",
+      "weekday": "mardi",
+      "precip": 0,
+      "wind": 8.200000000000001,
+      "gusts": 17.3,
+      "dirDeg": 293,
+      "dirCard": "NO",
+      "cloud": 67,
+      "temp": 7.033333333333334,
+      "emote": "⛅"
+    },
+    {
+      "iso": "2026-12-23T00:00",
+      "date": "2026-12-23",
+      "heure": "00:00",
+      "weekday": "mercredi",
+      "precip": 0,
+      "wind": 6.25,
+      "gusts": 12.6,
+      "dirDeg": 255,
+      "dirCard": "O",
+      "cloud": 100,
+      "temp": 6.65,
+      "emote": "☁️"
+    }
+  ],
+  "slots15m": [
+    {
+      "iso": "2026-12-21T13:15",
+      "heure": "13:15",
+      "precip": 0,
+      "wind": 17.7,
+      "gusts": 24.5,
+      "temp": 9.6
+    },
+    {
+      "iso": "2026-12-21T13:30",
+      "heure": "13:30",
+      "precip": 0,
+      "wind": 17.5,
+      "gusts": 23.4,
+      "temp": 9.7
+    },
+    {
+      "iso": "2026-12-21T13:45",
+      "heure": "13:45",
+      "precip": 0,
+      "wind": 17.9,
+      "gusts": 23,
+      "temp": 9.8
+    },
+    {
+      "iso": "2026-12-21T14:00",
+      "heure": "14:00",
+      "precip": 0,
+      "wind": 20.6,
+      "gusts": 25.9,
+      "temp": 9.7
+    },
+    {
+      "iso": "2026-12-21T14:15",
+      "heure": "14:15",
+      "precip": 0,
+      "wind": 20.4,
+      "gusts": 27,
+      "temp": 9.4
+    },
+    {
+      "iso": "2026-12-21T14:30",
+      "heure": "14:30",
+      "precip": 0,
+      "wind": 20.6,
+      "gusts": 25.9,
+      "temp": 9.5
+    },
+    {
+      "iso": "2026-12-21T14:45",
+      "heure": "14:45",
+      "precip": 0,
+      "wind": 19.6,
+      "gusts": 26.3,
+      "temp": 9.5
+    },
+    {
+      "iso": "2026-12-21T15:00",
+      "heure": "15:00",
+      "precip": 0,
+      "wind": 18.1,
+      "gusts": 25.6,
+      "temp": 9.4
+    }
+  ]
+}
